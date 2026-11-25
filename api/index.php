@@ -36,30 +36,34 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
         putenv("APP_KEY={$cleanKey}");
     }
 
-    // Map Vercel/Neon DATABASE_URL -> Laravel DB_URL (PostgreSQL)
+    // Map Vercel/Neon DATABASE_URL -> individual Laravel DB_* env vars (PostgreSQL)
     $databaseUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? getenv('DATABASE_URL');
     if (is_string($databaseUrl) && $databaseUrl !== '') {
-        // Older libpq without SNI requires Neon endpoint ID via PGOPTIONS
-        $pgHost = parse_url($databaseUrl, PHP_URL_HOST);
-        if (is_string($pgHost) && str_contains($pgHost, '.neon.tech')) {
+        $parts = parse_url($databaseUrl);
+
+        $setEnv = function (string $key, string $val) {
+            $_ENV[$key] = $val;
+            $_SERVER[$key] = $val;
+            putenv("{$key}={$val}");
+        };
+
+        $setEnv('DB_CONNECTION', 'pgsql');
+        $setEnv('DB_HOST', $parts['host'] ?? '127.0.0.1');
+        $setEnv('DB_PORT', (string) ($parts['port'] ?? 5432));
+        $setEnv('DB_DATABASE', ltrim($parts['path'] ?? '/neondb', '/'));
+        $setEnv('DB_USERNAME', $parts['user'] ?? '');
+        $setEnv('DB_PASSWORD', $parts['pass'] ?? '');
+        $setEnv('DB_SSLMODE', 'require');
+
+        // Neon requires endpoint ID for libpq without SNI — pass via server_options
+        $pgHost = $parts['host'] ?? '';
+        if (str_contains($pgHost, '.neon.tech')) {
             $firstLabel = explode('.', $pgHost)[0];
             $endpointId = preg_replace('/-pooler$/', '', $firstLabel);
-            $_ENV['PGOPTIONS'] = "endpoint={$endpointId}";
-            $_SERVER['PGOPTIONS'] = "endpoint={$endpointId}";
-            putenv("PGOPTIONS=endpoint={$endpointId}");
+            $setEnv('NEON_ENDPOINT_ID', $endpointId);
+            // Also set PGOPTIONS as a belt-and-suspenders fallback
+            $setEnv('PGOPTIONS', "endpoint={$endpointId}");
         }
-
-        $_ENV['DB_CONNECTION'] = 'pgsql';
-        $_SERVER['DB_CONNECTION'] = 'pgsql';
-        putenv('DB_CONNECTION=pgsql');
-
-        $_ENV['DB_URL'] = $databaseUrl;
-        $_SERVER['DB_URL'] = $databaseUrl;
-        putenv("DB_URL={$databaseUrl}");
-
-        $_ENV['DB_SSLMODE'] = 'require';
-        $_SERVER['DB_SSLMODE'] = 'require';
-        putenv('DB_SSLMODE=require');
     } else {
         // Fallback SQLite ephemeral DB in /tmp when no external DB is configured
         $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? 'sqlite';
