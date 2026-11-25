@@ -49,9 +49,9 @@
                     <span id="jadwal-tanggal-label" class="inline-block bg-white/95 text-[#0f0f3d] text-xs font-bold px-3.5 py-1 rounded-full mb-3 shadow-2xs">
                         Memuat tanggal...
                     </span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Jadwal Salat Hari Ini</h1>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">🕌 Jadwal Waktu Salat</h1>
                     <p id="hero-masjid-alamat" class="text-white/90 text-xs sm:text-sm mt-1">
-                        Waktu salat otomatis dari Prayer Time API sesuai lokasi masjid.
+                        Semoga Allah memudahkan kita untuk mendirikan salat tepat waktu dan berjamaah di masjid.
                     </p>
                 </div>
 
@@ -60,7 +60,7 @@
 
                 <!-- Petugas Ibadah Hari Ini -->
                 <div class="pt-3 border-t border-white/20 flex flex-wrap items-center gap-2 text-xs">
-                    <span class="font-bold text-white/90 mr-1">Petugas Hari Ini:</span>
+                    <span class="font-bold text-white/90 mr-1">🕌 Imam & Petugas Ibadah:</span>
                     <div id="jadwal-petugas-list" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
@@ -486,7 +486,7 @@
             document.getElementById('nav-masjid-name').textContent = d.masjid.nama_masjid;
             const footerName = document.getElementById('portal-footer-name');
             if (footerName) footerName.textContent = d.masjid.nama_masjid;
-            document.getElementById('hero-masjid-alamat').textContent = `Waktu salat otomatis dari Prayer Time API sesuai lokasi masjid (${d.masjid.alamat}).`;
+            document.getElementById('hero-masjid-alamat').textContent = `Jadwal waktu salat di ${d.masjid.nama_masjid} (${d.masjid.alamat}). Semoga Allah memudahkan kita untuk salat tepat waktu dan berjamaah.`;
             document.getElementById('jadwal-tanggal-label').textContent = d.waktu_salat?.tanggal || formatTanggal(d.tanggal);
 
             const j = d.waktu_salat?.jadwal || {};
@@ -505,7 +505,7 @@
                     ? `<div class="bg-white/20 pulse-ring text-white rounded-2xl px-6 py-4 text-center shadow-sm min-w-[140px] border-2 border-white/40">
                         <div class="text-[11px] font-bold text-white/80 uppercase tracking-wide">${label}</div>
                         <div class="text-2xl font-extrabold mt-1">${waktu}</div>
-                        <div class="text-[10px] mt-1 bg-white text-[#ec3d56] font-bold px-2 py-0.5 rounded-full inline-block">Berikutnya</div>
+                        <div class="text-[10px] mt-1 bg-white text-[#ec3d56] font-bold px-2 py-0.5 rounded-full inline-block">🔔 Segera</div>
                        </div>`
                     : `<div class="bg-white/10 hover:bg-white/20 text-white rounded-2xl px-5 py-3 text-center min-w-[100px] transition duration-200 cursor-default">
                         <div class="text-[11px] font-semibold text-white/70 uppercase tracking-wide">${label}</div>
@@ -515,8 +515,8 @@
 
             const petugas = d.jadwal_petugas || [];
             document.getElementById('jadwal-petugas-list').innerHTML = petugas.length
-                ? petugas.map(p => `<span class="px-3 py-1 rounded-full bg-white/20 text-white font-semibold">${p.waktu_salat.toUpperCase()} (${p.jenis_tugas}): ${p.petugas?.nama_petugas || '-'}</span>`).join('')
-                : '<span class="text-white/75">Belum ada jadwal petugas hari ini.</span>';
+                ? petugas.map(p => `<span class="px-3 py-1 rounded-full bg-white/20 text-white font-semibold">${p.waktu_salat.toUpperCase()} — ${p.jenis_tugas}: ${p.petugas?.nama_petugas || '-'}</span>`).join('')
+                : '<span class="text-white/75 italic">— Semoga Allah memberkahi petugas ibadah kita —</span>';
         } catch (err) {
             showToast(err.message, 'error');
         }
