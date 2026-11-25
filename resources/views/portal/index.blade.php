@@ -209,14 +209,10 @@
                         class="btn-press w-full py-3 rounded-full bg-[#e5e7eb] hover:bg-[#d1d5db] text-[#0f0f3d] font-bold text-sm transition">
                         Submit
                     </button>
-                    <!-- Instruction box (shown after submit) -->
-                    <div id="infaq-instruction-box" class="hidden p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 text-sm modal-pop">
-                        <div class="font-bold text-[#4e4b9f]">Instruksi Pembayaran</div>
+                    <!-- Konfirmasi infaq (shown after submit) -->
+                    <div id="infaq-instruction-box" class="hidden p-4 rounded-2xl bg-green-50 border border-green-200 space-y-2 text-sm modal-pop">
+                        <div class="font-bold text-green-800">✅ Infaq Berhasil Dicatat</div>
                         <div id="infaq-instruction-detail" class="space-y-1 text-xs text-[#0f0f3d]"></div>
-                        <button type="button" id="btn-simulasi-bayar"
-                            class="btn-press mt-2 px-4 py-2 rounded-xl bg-[#16a34a] hover:bg-emerald-700 text-white font-bold text-xs transition">
-                            Simulasi Pembayaran Berhasil
-                        </button>
                     </div>
                 </div>
 
@@ -713,30 +709,18 @@
                 method: 'POST',
                 body: JSON.stringify({ jumlah, metode_pembayaran: metode })
             });
-            const inst = res.data.instruksi_pembayaran;
-            const kode = res.data.infaq.kode_pembayaran;
+            const infaq = res.data.infaq;
+            const kode = infaq.kode_pembayaran;
             document.getElementById('infaq-instruction-box').classList.remove('hidden');
             document.getElementById('infaq-instruction-detail').innerHTML = `
-                <div>Kode: <b>${kode}</b></div>
-                <div>Tipe: <b>${inst.instruksi.tipe}</b></div>
-                <div>${inst.instruksi.pesan}</div>
+                <div>Kode Infaq: <b>${kode}</b></div>
+                <div>Nominal: <b>Rp ${Number(infaq.jumlah).toLocaleString('id-ID')}</b></div>
+                <div>Metode: <b>${metode.toUpperCase()}</b></div>
+                <div class="text-green-700 font-semibold mt-1">Status: Berhasil dicatat ✅</div>
             `;
-            document.getElementById('btn-simulasi-bayar').onclick = async () => {
-                try {
-                    await apiFetch('/infaq/simulate-callback', {
-                        method: 'POST',
-                        body: JSON.stringify({ kode_pembayaran: kode, status: 'berhasil' })
-                    });
-                    showToast('Pembayaran infaq berhasil dikonfirmasi!');
-                    document.getElementById('infaq-instruction-box').classList.add('hidden');
-                    document.getElementById('infaq-jumlah').value = '0';
-                    updateInfaqButtonState();
-                    loadInfaqSection();
-                } catch (err) {
-                    showToast(err.message, 'error');
-                }
-            };
-            showToast('Infaq berhasil dibuat! Lanjutkan pembayaran sesuai instruksi.');
+            showToast('Alhamdulillah, infaq Anda berhasil dicatat!');
+            document.getElementById('infaq-jumlah').value = '0';
+            updateInfaqButtonState();
             loadInfaqSection();
         } catch (err) {
             showToast(err.message, 'error');

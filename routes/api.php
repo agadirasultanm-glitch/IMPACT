@@ -26,7 +26,6 @@ Route::prefix('auth')->group(function () {
 
 // Webhook callback dari Payment Gateway (AD 3)
 Route::post('/infaq/callback', [InfaqController::class, 'callback']);
-Route::post('/infaq/simulate-callback', [InfaqController::class, 'simulateCallback']);
 
 // Informasi publik untuk Jamaah / Pengunjung (AD 6, 7, 9, 14, 16)
 Route::get('/kegiatan', [KegiatanController::class, 'publicIndex']);

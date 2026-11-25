@@ -6,7 +6,6 @@ use App\Models\Infaq;
 use App\Models\KategoriKeuangan;
 use App\Models\TransaksiKeuangan;
 use App\Services\ActivityLogger;
-use App\Services\PaymentGatewayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,36 +14,59 @@ use Illuminate\Validation\Rule;
 
 class InfaqController extends BaseApiController
 {
-    public function __construct(
-        protected PaymentGatewayService $paymentGateway
-    ) {}
 
     /**
-     * AD 3: Jamaah mengajukan infaq online dan menerima instruksi pembayaran.
+     * AD 3: Jamaah mengajukan infaq online — langsung dicatat sebagai berhasil
+     * dan otomatis membuat transaksi pemasukan (tidak membutuhkan payment gateway eksternal).
      */
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'jumlah' => ['required', 'numeric', 'min:1000'],
+            'jumlah'            => ['required', 'numeric', 'min:1000'],
             'metode_pembayaran' => ['required', 'string', 'max:50'],
         ]);
 
         $kodePembayaran = 'INF-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6));
 
-        $infaq = Infaq::create([
-            'user_id' => $request->user()->id,
-            'jumlah' => $validated['jumlah'],
-            'metode_pembayaran' => $validated['metode_pembayaran'],
-            'kode_pembayaran' => $kodePembayaran,
-            'status' => 'pending',
-            'tanggal_infaq' => now(),
-        ]);
+        $infaq = DB::transaction(function () use ($validated, $kodePembayaran, $request) {
+            $infaq = Infaq::create([
+                'user_id'           => $request->user()->id,
+                'jumlah'            => $validated['jumlah'],
+                'metode_pembayaran' => $validated['metode_pembayaran'],
+                'kode_pembayaran'   => $kodePembayaran,
+                'status'            => 'pending',
+                'tanggal_infaq'     => now(),
+            ]);
 
-        $instruksi = $this->paymentGateway->createPaymentInstruction($infaq);
+            // Langsung konfirmasi sebagai berhasil dan buat transaksi pemasukan
+            $kategori = KategoriKeuangan::firstOrCreate(
+                ['nama_kategori' => 'Infaq Digital & Transfer'],
+                [
+                    'jenis'      => 'pemasukan',
+                    'keterangan' => 'Penerimaan infaq via QRIS dan transfer perbankan',
+                ]
+            );
+
+            $transaksi = TransaksiKeuangan::create([
+                'kategori_id' => $kategori->id,
+                'created_by'  => $request->user()->id,
+                'kegiatan_id' => null,
+                'jumlah'      => $infaq->jumlah,
+                'tanggal'     => now()->toDateString(),
+                'keterangan'  => "Infaq online ({$infaq->metode_pembayaran}) - {$infaq->kode_pembayaran}",
+            ]);
+
+            $infaq->update([
+                'status'       => 'berhasil',
+                'transaksi_id' => $transaksi->id,
+            ]);
+
+            return $infaq->fresh();
+        });
 
         ActivityLogger::log(
             $request->user()->id,
-            'Membuat pengajuan infaq online',
+            'Berhasil melakukan infaq online',
             'infaq',
             $infaq->id,
             "Nominal: {$infaq->jumlah}, Kode: {$infaq->kode_pembayaran}"
@@ -52,8 +74,7 @@ class InfaqController extends BaseApiController
 
         return $this->successResponse([
             'infaq' => $infaq,
-            'instruksi_pembayaran' => $instruksi,
-        ], 'Permintaan infaq berhasil dibuat.', 201);
+        ], 'Alhamdulillah, infaq Anda berhasil dicatat. Jazakumullah khairan!', 201);
     }
 
     /**
