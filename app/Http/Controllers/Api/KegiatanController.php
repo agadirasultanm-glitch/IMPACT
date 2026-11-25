@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Kegiatan;
 use App\Services\ActivityLogger;
+use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class KegiatanController extends BaseApiController
@@ -79,7 +79,7 @@ class KegiatanController extends BaseApiController
 
         $gambarPath = null;
         if ($request->hasFile('gambar')) {
-            $gambarPath = $request->file('gambar')->store('kegiatan', 'public');
+            $gambarPath = FileStorageService::store($request->file('gambar'), 'kegiatan');
         }
 
         $kegiatan = Kegiatan::create([
@@ -121,10 +121,8 @@ class KegiatanController extends BaseApiController
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($kegiatan->gambar) {
-                Storage::disk('public')->delete($kegiatan->gambar);
-            }
-            $validated['gambar'] = $request->file('gambar')->store('kegiatan', 'public');
+            FileStorageService::delete($kegiatan->gambar);
+            $validated['gambar'] = FileStorageService::store($request->file('gambar'), 'kegiatan');
         }
 
         $kegiatan->update($validated);
@@ -144,9 +142,7 @@ class KegiatanController extends BaseApiController
             return $this->errorResponse('Kegiatan tidak ditemukan.', 404);
         }
 
-        if ($kegiatan->gambar) {
-            Storage::disk('public')->delete($kegiatan->gambar);
-        }
+        FileStorageService::delete($kegiatan->gambar);
 
         $kegiatan->delete();
 

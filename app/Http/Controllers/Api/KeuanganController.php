@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Models\KategoriKeuangan;
 use App\Models\TransaksiKeuangan;
 use App\Services\ActivityLogger;
+use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class KeuanganController extends BaseApiController
@@ -145,7 +145,7 @@ class KeuanganController extends BaseApiController
 
         $buktiPath = null;
         if ($request->hasFile('bukti_transaksi')) {
-            $buktiPath = $request->file('bukti_transaksi')->store('bukti-transaksi', 'public');
+            $buktiPath = FileStorageService::store($request->file('bukti_transaksi'), 'bukti-transaksi');
         }
 
         $transaksi = TransaksiKeuangan::create([
@@ -198,10 +198,8 @@ class KeuanganController extends BaseApiController
         ]);
 
         if ($request->hasFile('bukti_transaksi')) {
-            if ($transaksi->bukti_transaksi) {
-                Storage::disk('public')->delete($transaksi->bukti_transaksi);
-            }
-            $validated['bukti_transaksi'] = $request->file('bukti_transaksi')->store('bukti-transaksi', 'public');
+            FileStorageService::delete($transaksi->bukti_transaksi);
+            $validated['bukti_transaksi'] = FileStorageService::store($request->file('bukti_transaksi'), 'bukti-transaksi');
         }
 
         $transaksi->update($validated);

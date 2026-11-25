@@ -1,5 +1,10 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
+
 // Serverless Vercel entrypoint for Laravel
 if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     // Prevent Symfony Request from stripping '/api' prefix when SCRIPT_NAME is '/api/index.php'
@@ -31,24 +36,40 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
         putenv("APP_KEY={$cleanKey}");
     }
 
-    // Fallback SQLite ephemeral DB in /tmp when no external DB is configured
-    $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? 'sqlite';
-    if ($dbConn === 'sqlite') {
-        $tmpDb = '/tmp/database.sqlite';
-        if (!file_exists($tmpDb)) {
-            $seedDb = __DIR__ . '/seed.sqlite';
-            if (!file_exists($seedDb)) {
-                $seedDb = __DIR__ . '/../database/database.sqlite';
+    // Map Vercel/Neon DATABASE_URL -> Laravel DB_URL (PostgreSQL)
+    $databaseUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? getenv('DATABASE_URL');
+    if (is_string($databaseUrl) && $databaseUrl !== '') {
+        $_ENV['DB_CONNECTION'] = 'pgsql';
+        $_SERVER['DB_CONNECTION'] = 'pgsql';
+        putenv('DB_CONNECTION=pgsql');
+
+        $_ENV['DB_URL'] = $databaseUrl;
+        $_SERVER['DB_URL'] = $databaseUrl;
+        putenv("DB_URL={$databaseUrl}");
+
+        $_ENV['DB_SSLMODE'] = 'require';
+        $_SERVER['DB_SSLMODE'] = 'require';
+        putenv('DB_SSLMODE=require');
+    } else {
+        // Fallback SQLite ephemeral DB in /tmp when no external DB is configured
+        $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? 'sqlite';
+        if ($dbConn === 'sqlite') {
+            $tmpDb = '/tmp/database.sqlite';
+            if (!file_exists($tmpDb)) {
+                $seedDb = __DIR__ . '/seed.sqlite';
+                if (!file_exists($seedDb)) {
+                    $seedDb = __DIR__ . '/../database/database.sqlite';
+                }
+                if (file_exists($seedDb)) {
+                    @copy($seedDb, $tmpDb);
+                } else {
+                    @touch($tmpDb);
+                }
             }
-            if (file_exists($seedDb)) {
-                @copy($seedDb, $tmpDb);
-            } else {
-                @touch($tmpDb);
-            }
+            $_ENV['DB_DATABASE'] = $tmpDb;
+            $_SERVER['DB_DATABASE'] = $tmpDb;
+            putenv("DB_DATABASE={$tmpDb}");
         }
-        $_ENV['DB_DATABASE'] = $tmpDb;
-        $_SERVER['DB_DATABASE'] = $tmpDb;
-        putenv("DB_DATABASE={$tmpDb}");
     }
 }
 
@@ -61,6 +82,25 @@ $app = require_once __DIR__ . '/../bootstrap/app.php';
 
 if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     $app->useStoragePath('/tmp/storage');
+
+    // Auto-run pending migrations & initial seed once per cold start when using Postgres
+    $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? '';
+    $migratedFlag = '/tmp/.migrated_v2';
+    if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
+        try {
+            $app->make(ConsoleKernel::class)->bootstrap();
+            $needsSeed = !Schema::hasTable('users');
+            if ($needsSeed || !Schema::hasTable('uploaded_files')) {
+                Artisan::call('migrate', ['--force' => true]);
+                if ($needsSeed) {
+                    Artisan::call('db:seed', ['--force' => true]);
+                }
+            }
+            @touch($migratedFlag);
+        } catch (\Throwable $e) {
+            error_log('AUTO_MIGRATE_ERR: ' . $e->getMessage());
+        }
+    }
 }
 
-$app->handleRequest(\Illuminate\Http\Request::capture());
+$app->handleRequest(Request::capture());
