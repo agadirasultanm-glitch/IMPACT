@@ -1,0 +1,287 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\Infaq;
+use App\Models\KategoriKeuangan;
+use App\Models\TransaksiKeuangan;
+use App\Services\ActivityLogger;
+use App\Services\PaymentGatewayService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+class InfaqController extends BaseApiController
+{
+    public function __construct(
+        protected PaymentGatewayService $paymentGateway
+    ) {}
+
+    /**
+     * AD 3: Jamaah mengajukan infaq online dan menerima instruksi pembayaran.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'jumlah' => ['required', 'numeric', 'min:1000'],
+            'metode_pembayaran' => ['required', 'string', 'max:50'],
+        ]);
+
+        $kodePembayaran = 'INF-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(6));
+
+        $infaq = Infaq::create([
+            'user_id' => $request->user()->id,
+            'jumlah' => $validated['jumlah'],
+            'metode_pembayaran' => $validated['metode_pembayaran'],
+            'kode_pembayaran' => $kodePembayaran,
+            'status' => 'pending',
+            'tanggal_infaq' => now(),
+        ]);
+
+        $instruksi = $this->paymentGateway->createPaymentInstruction($infaq);
+
+        ActivityLogger::log(
+            $request->user()->id,
+            'Membuat pengajuan infaq online',
+            'infaq',
+            $infaq->id,
+            "Nominal: {$infaq->jumlah}, Kode: {$infaq->kode_pembayaran}"
+        );
+
+        return $this->successResponse([
+            'infaq' => $infaq,
+            'instruksi_pembayaran' => $instruksi,
+        ], 'Permintaan infaq berhasil dibuat.', 201);
+    }
+
+    /**
+     * AD 3: Webhook Callback dari Payment Gateway.
+     */
+    public function callback(Request $request): JsonResponse
+    {
+        $signature = $request->header('X-Callback-Signature') ?? $request->input('signature');
+        $payload = $request->all();
+
+        if (! $this->paymentGateway->verifyCallback($payload, $signature)) {
+            return $this->errorResponse('Callback tidak valid dan diabaikan.', 400);
+        }
+
+        $validated = $request->validate([
+            'kode_pembayaran' => ['required', 'string'],
+            'status' => ['required', Rule::in(['pending', 'berhasil', 'gagal', 'kedaluwarsa'])],
+        ]);
+
+        $result = DB::transaction(function () use ($validated) {
+            $infaq = Infaq::where('kode_pembayaran', $validated['kode_pembayaran'])
+                ->lockForUpdate()
+                ->first();
+
+            if (! $infaq) {
+                return ['status' => 'not_found'];
+            }
+
+            // Jika sudah berstatus final, abaikan callback (idempotent)
+            if (in_array($infaq->status, ['berhasil', 'gagal', 'kedaluwarsa'], true)) {
+                return ['status' => 'already_final', 'infaq' => $infaq];
+            }
+
+            if ($validated['status'] === 'pending') {
+                return ['status' => 'kept_pending', 'infaq' => $infaq];
+            }
+
+            if ($validated['status'] === 'berhasil') {
+                $kategori = KategoriKeuangan::firstOrCreate(
+                    ['nama_kategori' => 'Infaq Digital & Transfer'],
+                    [
+                        'jenis' => 'pemasukan',
+                        'keterangan' => 'Penerimaan infaq via QRIS dan transfer perbankan',
+                    ]
+                );
+
+                $transaksi = TransaksiKeuangan::create([
+                    'kategori_id' => $kategori->id,
+                    'created_by' => null,
+                    'kegiatan_id' => null,
+                    'jumlah' => $infaq->jumlah,
+                    'tanggal' => now()->toDateString(),
+                    'keterangan' => "Infaq online berhasil ({$infaq->metode_pembayaran}) - {$infaq->kode_pembayaran}",
+                ]);
+
+                $infaq->update([
+                    'status' => 'berhasil',
+                    'transaksi_id' => $transaksi->id,
+                ]);
+
+                ActivityLogger::log(
+                    $infaq->user_id,
+                    'Infaq online berhasil dikonfirmasi oleh gateway',
+                    'infaq',
+                    $infaq->id,
+                    "Transaksi pemasukan #{$transaksi->id} dibuat otomatis."
+                );
+
+                return ['status' => 'updated', 'infaq' => $infaq->fresh('transaksiKeuangan')];
+            }
+
+            $infaq->update(['status' => $validated['status']]);
+
+            ActivityLogger::log(
+                $infaq->user_id,
+                "Status infaq berubah menjadi {$validated['status']}",
+                'infaq',
+                $infaq->id
+            );
+
+            return ['status' => 'updated', 'infaq' => $infaq->fresh()];
+        });
+
+        if ($result['status'] === 'not_found') {
+            return $this->errorResponse('Data infaq tidak ditemukan.', 404);
+        }
+
+        if ($result['status'] === 'already_final') {
+            return $this->successResponse($result['infaq'], 'Infaq sudah berstatus final, callback diabaikan.');
+        }
+
+        if ($result['status'] === 'kept_pending') {
+            return $this->successResponse($result['infaq'], 'Belum ada hasil akhir, status tetap pending.');
+        }
+
+        return $this->successResponse($result['infaq'], 'Callback pembayaran berhasil diproses.');
+    }
+
+    /**
+     * Simulasi callback khusus environment local/testing untuk demo UI.
+     */
+    public function simulateCallback(Request $request): JsonResponse
+    {
+        if (! app()->environment(['local', 'testing'])) {
+            return $this->errorResponse('Fitur simulasi hanya tersedia di mode local.', 403);
+        }
+
+        $validated = $request->validate([
+            'kode_pembayaran' => ['required', 'string'],
+            'status' => ['required', Rule::in(['pending', 'berhasil', 'gagal', 'kedaluwarsa'])],
+        ]);
+
+        $signature = $this->paymentGateway->generateSignature($validated['kode_pembayaran'], $validated['status']);
+        $request->headers->set('X-Callback-Signature', $signature);
+
+        return $this->callback($request);
+    }
+
+    /**
+     * AD 19: Melihat daftar riwayat infaq milik user yang login.
+     */
+    public function riwayat(Request $request): JsonResponse
+    {
+        $infaqList = Infaq::where('user_id', $request->user()->id)
+            ->orderByDesc('tanggal_infaq')
+            ->paginate($request->integer('per_page', 15));
+
+        return $this->successResponse($infaqList, 'Daftar riwayat infaq berhasil diambil.');
+    }
+
+    /**
+     * AD 19: Melihat detail satu data infaq milik user yang login.
+     */
+    public function detail(Request $request, int $id): JsonResponse
+    {
+        $infaq = Infaq::where('user_id', $request->user()->id)->find($id);
+
+        if (! $infaq) {
+            return $this->errorResponse('Data infaq tidak ditemukan.', 404);
+        }
+
+        return $this->successResponse([
+            'id' => $infaq->id,
+            'jumlah' => $infaq->jumlah,
+            'tanggal_infaq' => $infaq->tanggal_infaq,
+            'metode_pembayaran' => $infaq->metode_pembayaran,
+            'kode_pembayaran' => $infaq->kode_pembayaran,
+            'status' => $infaq->status,
+            'transaksi_id' => $infaq->transaksi_id,
+        ], 'Detail infaq berhasil diambil.');
+    }
+
+    /**
+     * Admin: Pantau infaq jamaah, ringkasan, tren 7 hari, persentase status, dan filter.
+     */
+    public function adminIndex(Request $request): JsonResponse
+    {
+        $query = Infaq::with('user:id,name,email')->orderByDesc('tanggal_infaq');
+
+        if ($request->filled('status') && in_array($request->string('status')->toString(), ['pending', 'berhasil', 'gagal', 'kedaluwarsa'], true)) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        if ($request->filled('metode_pembayaran')) {
+            $query->where('metode_pembayaran', $request->string('metode_pembayaran')->toString());
+        }
+
+        if ($request->filled('periode')) {
+            $periode = $request->string('periode')->toString();
+            if ($periode === 'hari_ini') {
+                $query->whereDate('tanggal_infaq', now()->toDateString());
+            } elseif ($periode === '7_hari') {
+                $query->whereDate('tanggal_infaq', '>=', now()->subDays(6)->toDateString());
+            } elseif ($periode === '30_hari') {
+                $query->whereDate('tanggal_infaq', '>=', now()->subDays(29)->toDateString());
+            }
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->string('search')->toString();
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_pembayaran', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($uq) => $uq->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        $totalSemua = Infaq::count();
+        $berhasilCount = Infaq::where('status', 'berhasil')->count();
+        $pendingCount = Infaq::where('status', 'pending')->count();
+        $gagalCount = Infaq::where('status', 'gagal')->count();
+        $kedaluwarsaCount = Infaq::where('status', 'kedaluwarsa')->count();
+        $totalNominalBerhasil = (float) Infaq::where('status', 'berhasil')->sum('jumlah');
+
+        $hariCount = max(3, min(30, $request->integer('hari', 7)));
+        $trenHari = [];
+        for ($i = $hariCount - 1; $i >= 0; $i--) {
+            $hari = now()->subDays($i);
+            $totalHari = (float) Infaq::where('status', 'berhasil')
+                ->whereDate('tanggal_infaq', $hari->toDateString())
+                ->sum('jumlah');
+
+            $trenHari[] = [
+                'tanggal' => $hari->toDateString(),
+                'hari' => $hari->translatedFormat('D'),
+                'total' => $totalHari,
+            ];
+        }
+
+        $persen = fn (int $count): float => $totalSemua > 0 ? round(($count / $totalSemua) * 100, 1) : 0.0;
+
+        return $this->successResponse([
+            'ringkasan' => [
+                'total_semua' => $totalSemua,
+                'total_infaq_berhasil' => $totalNominalBerhasil,
+                'jumlah_berhasil' => $berhasilCount,
+                'jumlah_pending' => $pendingCount,
+                'jumlah_gagal' => $gagalCount,
+                'jumlah_kedaluwarsa' => $kedaluwarsaCount,
+                'jumlah_gagal_kedaluwarsa' => $gagalCount + $kedaluwarsaCount,
+            ],
+            'persentase_status' => [
+                'berhasil' => $persen($berhasilCount),
+                'pending' => $persen($pendingCount),
+                'gagal' => $persen($gagalCount),
+                'kedaluwarsa' => $persen($kedaluwarsaCount),
+            ],
+            'tren_7_hari' => $trenHari,
+            'infaq' => $query->paginate($request->integer('per_page', 15)),
+        ], 'Data monitoring infaq admin berhasil diambil.');
+    }
+}

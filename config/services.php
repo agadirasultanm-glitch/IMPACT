@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'aladhan' => [
+        'base_url' => env('ALADHAN_BASE_URL', 'https://api.aladhan.com/v1'),
+        'method' => env('ALADHAN_METHOD', 20), // 20 = Kemenag RI
+    ],
+
+    'payment_gateway' => [
+        'driver' => env('PAYMENT_GATEWAY_DRIVER', 'placeholder'),
+        'webhook_secret' => env('PAYMENT_GATEWAY_WEBHOOK_SECRET', 'impact-masjid-secret'),
+    ],
+
 ];

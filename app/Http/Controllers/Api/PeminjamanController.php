@@ -1,0 +1,346 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Models\DetailPeminjaman;
+use App\Models\Inventaris;
+use App\Models\Peminjaman;
+use App\Services\ActivityLogger;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class PeminjamanController extends BaseApiController
+{
+    /**
+     * AD 10: Jamaah melihat daftar pengajuan peminjaman miliknya.
+     */
+    public function jamaahIndex(Request $request): JsonResponse
+    {
+        $peminjaman = Peminjaman::with('detailPeminjaman.inventaris')
+            ->where('user_id', $request->user()->id)
+            ->orderByDesc('tanggal_pengajuan')
+            ->paginate($request->integer('per_page', 15));
+
+        return $this->successResponse($peminjaman, 'Daftar pengajuan peminjaman berhasil diambil.');
+    }
+
+    /**
+     * AD 10: Jamaah mengajukan peminjaman (status menunggu, belum mengurangi stok).
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'tanggal_pinjam' => ['required', 'date', 'after_or_equal:today'],
+            'tanggal_rencana_kembali' => ['required', 'date', 'after_or_equal:tanggal_pinjam'],
+            'keterangan' => ['nullable', 'string'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.inventaris_id' => ['required', 'integer', 'distinct', 'exists:inventaris,id'],
+            'items.*.jumlah' => ['required', 'integer', 'min:1'],
+        ]);
+
+        // Validasi ketersediaan barang & izin pinjam (tanpa mengurangi stok)
+        $inventarisMap = Inventaris::whereIn('id', collect($validated['items'])->pluck('inventaris_id'))
+            ->get()
+            ->keyBy('id');
+
+        foreach ($validated['items'] as $item) {
+            $barang = $inventarisMap->get($item['inventaris_id']);
+            if (! $barang || ! $barang->dapat_dipinjam) {
+                return $this->errorResponse(
+                    "Barang '{$barang?->nama_barang}' tidak dapat dipinjam.",
+                    422
+                );
+            }
+            if ($barang->jumlah_tersedia < $item['jumlah']) {
+                return $this->errorResponse(
+                    "Stok '{$barang->nama_barang}' tidak mencukupi (tersedia: {$barang->jumlah_tersedia}).",
+                    422
+                );
+            }
+        }
+
+        $peminjaman = DB::transaction(function () use ($request, $validated) {
+            $pinjam = Peminjaman::create([
+                'user_id' => $request->user()->id,
+                'tanggal_pengajuan' => now(),
+                'tanggal_pinjam' => $validated['tanggal_pinjam'],
+                'tanggal_rencana_kembali' => $validated['tanggal_rencana_kembali'],
+                'status' => 'menunggu',
+                'keterangan' => $validated['keterangan'] ?? null,
+            ]);
+
+            foreach ($validated['items'] as $item) {
+                DetailPeminjaman::create([
+                    'peminjaman_id' => $pinjam->id,
+                    'inventaris_id' => $item['inventaris_id'],
+                    'jumlah' => $item['jumlah'],
+                ]);
+            }
+
+            return $pinjam->load('detailPeminjaman.inventaris');
+        });
+
+        ActivityLogger::log($request->user()->id, 'Mengajukan peminjaman inventaris', 'peminjaman', $peminjaman->id);
+
+        return $this->successResponse($peminjaman, 'Pengajuan peminjaman berhasil dikirim dan menunggu review admin.', 201);
+    }
+
+    /**
+     * AD 11 & AD 12: Admin melihat daftar peminjaman (bisa filter status).
+     */
+    public function adminIndex(Request $request): JsonResponse
+    {
+        $query = Peminjaman::with(['peminjam:id,name,email,no_telepon', 'detailPeminjaman.inventaris'])
+            ->orderByDesc('tanggal_pengajuan');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->string('status')->toString());
+        }
+
+        return $this->successResponse(
+            $query->paginate($request->integer('per_page', 15)),
+            'Daftar peminjaman berhasil diambil.'
+        );
+    }
+
+    /**
+     * AD 11 & AD 12: Admin melihat detail peminjaman.
+     */
+    public function adminShow(int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::with([
+            'peminjam:id,name,email,no_telepon,alamat',
+            'admin:id,name',
+            'petugasPenyerahan:id,name',
+            'detailPeminjaman.inventaris',
+        ])->find($id);
+
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        return $this->successResponse($peminjaman, 'Detail peminjaman berhasil diambil.');
+    }
+
+    /**
+     * AD 11: Admin menolak pengajuan peminjaman dengan alasan penolakan.
+     */
+    public function tolak(Request $request, int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::find($id);
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        if ($peminjaman->status !== 'menunggu') {
+            return $this->errorResponse('Hanya pengajuan berstatus menunggu yang dapat ditolak.', 422);
+        }
+
+        $validated = $request->validate([
+            'alasan_penolakan' => ['required', 'string'],
+        ]);
+
+        $peminjaman->update([
+            'admin_id' => $request->user()->id,
+            'status' => 'ditolak',
+            'keterangan' => $validated['alasan_penolakan'],
+        ]);
+
+        ActivityLogger::log(
+            $request->user()->id,
+            'Menolak pengajuan peminjaman',
+            'peminjaman',
+            $peminjaman->id,
+            $validated['alasan_penolakan']
+        );
+
+        return $this->successResponse($peminjaman->fresh('detailPeminjaman.inventaris'), 'Pengajuan peminjaman berhasil ditolak.');
+    }
+
+    /**
+     * AD 11: Admin menyetujui pengajuan (periksa ulang stok & alokasikan stok barang).
+     */
+    public function setujui(Request $request, int $id): JsonResponse
+    {
+        $result = DB::transaction(function () use ($request, $id) {
+            $peminjaman = Peminjaman::with('detailPeminjaman')
+                ->where('id', $id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $peminjaman) {
+                return ['code' => 404, 'message' => 'Data peminjaman tidak ditemukan.'];
+            }
+
+            if ($peminjaman->status !== 'menunggu') {
+                return ['code' => 422, 'message' => 'Hanya pengajuan berstatus menunggu yang dapat disetujui.'];
+            }
+
+            $konflikStok = [];
+            $lockedInventaris = [];
+
+            foreach ($peminjaman->detailPeminjaman as $detail) {
+                $barang = Inventaris::where('id', $detail->inventaris_id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $barang || ! $barang->dapat_dipinjam || $barang->jumlah_tersedia < $detail->jumlah) {
+                    $konflikStok[] = [
+                        'inventaris_id' => $detail->inventaris_id,
+                        'nama_barang' => $barang?->nama_barang,
+                        'diminta' => $detail->jumlah,
+                        'tersedia' => $barang?->jumlah_tersedia ?? 0,
+                    ];
+                } else {
+                    $lockedInventaris[] = ['barang' => $barang, 'jumlah' => $detail->jumlah];
+                }
+            }
+
+            if (! empty($konflikStok)) {
+                return [
+                    'code' => 409,
+                    'message' => 'Konflik stok: stok barang tidak mencukupi, stok tidak dialokasikan.',
+                    'errors' => $konflikStok,
+                ];
+            }
+
+            foreach ($lockedInventaris as $entry) {
+                $entry['barang']->decrement('jumlah_tersedia', $entry['jumlah']);
+            }
+
+            $peminjaman->update([
+                'admin_id' => $request->user()->id,
+                'status' => 'disetujui',
+            ]);
+
+            ActivityLogger::log(
+                $request->user()->id,
+                'Menyetujui pengajuan peminjaman dan mengalokasikan stok',
+                'peminjaman',
+                $peminjaman->id
+            );
+
+            return [
+                'code' => 200,
+                'data' => $peminjaman->fresh(['detailPeminjaman.inventaris', 'peminjam:id,name']),
+            ];
+        });
+
+        if ($result['code'] !== 200) {
+            return $this->errorResponse($result['message'], $result['code'], $result['errors'] ?? null);
+        }
+
+        return $this->successResponse($result['data'], 'Pengajuan peminjaman disetujui dan stok berhasil dialokasikan.');
+    }
+
+    /**
+     * Penyerahan fisik barang (transisi disetujui -> dipinjam).
+     */
+    public function serahkan(Request $request, int $id): JsonResponse
+    {
+        $peminjaman = Peminjaman::find($id);
+        if (! $peminjaman) {
+            return $this->errorResponse('Data peminjaman tidak ditemukan.', 404);
+        }
+
+        if ($peminjaman->status !== 'disetujui') {
+            return $this->errorResponse('Hanya peminjaman berstatus disetujui yang dapat diserahkan.', 422);
+        }
+
+        $peminjaman->update([
+            'diserahkan_oleh' => $request->user()->id,
+            'tanggal_penyerahan' => now(),
+            'status' => 'dipinjam',
+        ]);
+
+        ActivityLogger::log($request->user()->id, 'Menyerahkan barang peminjaman', 'peminjaman', $peminjaman->id);
+
+        return $this->successResponse($peminjaman->fresh('detailPeminjaman.inventaris'), 'Barang berhasil diserahkan ke peminjam.');
+    }
+
+    /**
+     * AD 12: Mengelola pengembalian (keseluruhan, bukan parsial) untuk status dipinjam.
+     */
+    public function kembalikan(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'tanggal_pengembalian' => ['nullable', 'date'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.inventaris_id' => ['required', 'integer', 'distinct'],
+            'items.*.jumlah_layak_kembali' => ['required', 'integer', 'min:0'],
+            'items.*.kondisi_kembali' => ['required', 'string'],
+        ]);
+
+        $result = DB::transaction(function () use ($request, $validated, $id) {
+            $peminjaman = Peminjaman::with('detailPeminjaman')
+                ->where('id', $id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $peminjaman) {
+                return ['code' => 404, 'message' => 'Data peminjaman tidak ditemukan.'];
+            }
+
+            if ($peminjaman->status !== 'dipinjam') {
+                return ['code' => 422, 'message' => 'Hanya peminjaman berstatus dipinjam yang dapat dikembalikan.'];
+            }
+
+            $detailMap = $peminjaman->detailPeminjaman->keyBy('inventaris_id');
+            $itemsInput = collect($validated['items'])->keyBy('inventaris_id');
+
+            // Pengembalian diproses keseluruhan, bukan parsial
+            if ($detailMap->keys()->sort()->values()->all() !== $itemsInput->keys()->sort()->values()->all()) {
+                return [
+                    'code' => 422,
+                    'message' => 'Pengembalian harus mencakup seluruh jenis barang pada peminjaman ini (tidak boleh parsial).',
+                ];
+            }
+
+            foreach ($detailMap as $inventarisId => $detail) {
+                $input = $itemsInput->get($inventarisId);
+                if ($input['jumlah_layak_kembali'] > $detail->jumlah) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Jumlah layak kembali untuk inventaris #{$inventarisId} melebihi jumlah dipinjam ({$detail->jumlah})."],
+                    ]);
+                }
+
+                $detail->update([
+                    'jumlah_layak_kembali' => $input['jumlah_layak_kembali'],
+                    'kondisi_kembali' => $input['kondisi_kembali'],
+                ]);
+
+                if ($input['jumlah_layak_kembali'] > 0) {
+                    Inventaris::where('id', $inventarisId)
+                        ->lockForUpdate()
+                        ->first()
+                        ?->increment('jumlah_tersedia', $input['jumlah_layak_kembali']);
+                }
+            }
+
+            $peminjaman->update([
+                'tanggal_pengembalian' => $validated['tanggal_pengembalian'] ?? now(),
+                'status' => 'dikembalikan',
+            ]);
+
+            ActivityLogger::log(
+                $request->user()->id,
+                'Memproses pengembalian peminjaman inventaris',
+                'peminjaman',
+                $peminjaman->id
+            );
+
+            return [
+                'code' => 200,
+                'data' => $peminjaman->fresh(['detailPeminjaman.inventaris', 'peminjam:id,name']),
+            ];
+        });
+
+        if ($result['code'] !== 200) {
+            return $this->errorResponse($result['message'], $result['code']);
+        }
+
+        return $this->successResponse($result['data'], 'Pengembalian barang berhasil diproses dan stok diperbarui.');
+    }
+}
