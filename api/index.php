@@ -22,6 +22,15 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
         }
     }
 
+    // Sanitize APP_KEY in case env provider added quotes or whitespace
+    $rawKey = $_ENV['APP_KEY'] ?? $_SERVER['APP_KEY'] ?? getenv('APP_KEY');
+    if (is_string($rawKey) && $rawKey !== '') {
+        $cleanKey = trim($rawKey, "\"' \t\r\n");
+        $_ENV['APP_KEY'] = $cleanKey;
+        $_SERVER['APP_KEY'] = $cleanKey;
+        putenv("APP_KEY={$cleanKey}");
+    }
+
     // Fallback SQLite ephemeral DB in /tmp when no external DB is configured
     $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? 'sqlite';
     if ($dbConn === 'sqlite') {
