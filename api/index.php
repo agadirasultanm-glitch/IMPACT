@@ -2,7 +2,21 @@
 
 // Serverless Vercel entrypoint for Laravel
 if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
-    foreach (['/tmp/views', '/tmp/cache', '/tmp/sessions'] as $dir) {
+    // Prevent Symfony Request from stripping '/api' prefix when SCRIPT_NAME is '/api/index.php'
+    $_SERVER['SCRIPT_NAME'] = '/index.php';
+    $_SERVER['PHP_SELF'] = '/index.php';
+
+    $storageDirs = [
+        '/tmp/storage/app/public',
+        '/tmp/storage/framework/cache/data',
+        '/tmp/storage/framework/sessions',
+        '/tmp/storage/framework/views',
+        '/tmp/storage/logs',
+        '/tmp/views',
+        '/tmp/cache',
+        '/tmp/sessions',
+    ];
+    foreach ($storageDirs as $dir) {
         if (!is_dir($dir)) {
             @mkdir($dir, 0777, true);
         }
@@ -13,7 +27,10 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     if ($dbConn === 'sqlite') {
         $tmpDb = '/tmp/database.sqlite';
         if (!file_exists($tmpDb)) {
-            $seedDb = __DIR__ . '/../database/database.sqlite';
+            $seedDb = __DIR__ . '/seed.sqlite';
+            if (!file_exists($seedDb)) {
+                $seedDb = __DIR__ . '/../database/database.sqlite';
+            }
             if (file_exists($seedDb)) {
                 @copy($seedDb, $tmpDb);
             } else {
@@ -26,4 +43,15 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     }
 }
 
-require __DIR__ . '/../public/index.php';
+define('LARAVEL_START', microtime(true));
+
+require __DIR__ . '/../vendor/autoload.php';
+
+/** @var \Illuminate\Foundation\Application $app */
+$app = require_once __DIR__ . '/../bootstrap/app.php';
+
+if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
+    $app->useStoragePath('/tmp/storage');
+}
+
+$app->handleRequest(\Illuminate\Http\Request::capture());
