@@ -103,14 +103,21 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
         try {
             $app->make(ConsoleKernel::class)->bootstrap();
-            $needsSeed = !Schema::hasTable('users');
-            if ($needsSeed || !Schema::hasTable('uploaded_files')) {
-                Artisan::call('migrate', ['--force' => true]);
-                if ($needsSeed) {
-                    Artisan::call('db:seed', ['--force' => true]);
+            $db = \Illuminate\Support\Facades\DB::connection('pgsql');
+            // Prevent concurrent cold starts from racing on CREATE TABLE migrations
+            $db->statement('SELECT pg_advisory_lock(987654321)');
+            try {
+                $needsSeed = !Schema::hasTable('users');
+                if ($needsSeed || !Schema::hasTable('uploaded_files')) {
+                    Artisan::call('migrate', ['--force' => true]);
+                    if ($needsSeed) {
+                        Artisan::call('db:seed', ['--force' => true]);
+                    }
                 }
+                @touch($migratedFlag);
+            } finally {
+                $db->statement('SELECT pg_advisory_unlock(987654321)');
             }
-            @touch($migratedFlag);
         } catch (\Throwable $e) {
             error_log('AUTO_MIGRATE_ERR: ' . $e->getMessage());
         }
