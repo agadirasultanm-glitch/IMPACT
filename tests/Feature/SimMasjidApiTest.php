@@ -286,7 +286,7 @@ class SimMasjidApiTest extends TestCase
 
         $this->actingAs($this->admin)->postJson('/api/admin/jadwal-petugas', [
             'petugas_id' => $petugas->id,
-            'tanggal' => now()->toDateString(),
+            'tanggal' => now('Asia/Jakarta')->toDateString(),
             'waktu_salat' => 'subuh',
             'jenis_tugas' => 'imam',
         ])->assertCreated();
