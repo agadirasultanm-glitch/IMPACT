@@ -91,21 +91,6 @@
                     </button>
                 </form>
 
-                <!-- Quick Demo Credentials -->
-                <div class="p-3.5 rounded-xl bg-white border border-[#e6e8f2] text-xs space-y-2">
-                    <div class="font-bold text-[#0f0f3d]">Akun Demo Cepat (Klik untuk isi):</div>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="fillDemo('ahmad.fauzi@impact.local', 'Jamaah123!', 'jamaah')"
-                            class="btn-press px-3 py-1.5 rounded-lg bg-[#f6f7fa] border border-gray-200 hover:border-[#ec3d56] font-semibold text-[#ec3d56] transition">
-                            Jamaah (Ahmad)
-                        </button>
-                        <button type="button" onclick="fillDemo('admin@impact.local', 'Admin123!', 'admin')"
-                            class="btn-press px-3 py-1.5 rounded-lg bg-[#f6f7fa] border border-gray-200 hover:border-[#fec227] font-semibold text-[#e6a600] transition">
-                            Pengurus (Admin)
-                        </button>
-                    </div>
-                </div>
-
                 <div id="jamaah-register-prompt" class="text-center text-sm text-[#4a4a7a]">
                     Belum punya akun?
                     <button type="button" onclick="toggleRegister(true)" class="font-bold text-[#0f0f3d] hover:underline">
@@ -235,12 +220,6 @@
     function toggleRegister(show) {
         document.getElementById('login-box').classList.toggle('hidden', show);
         document.getElementById('register-box').classList.toggle('hidden', !show);
-    }
-
-    function fillDemo(email, password, role) {
-        switchRoleTab(role);
-        document.getElementById('login-email').value = email;
-        document.getElementById('login-password').value = password;
     }
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {

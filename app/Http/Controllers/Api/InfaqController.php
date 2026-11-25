@@ -6,6 +6,7 @@ use App\Models\Infaq;
 use App\Models\KategoriKeuangan;
 use App\Models\TransaksiKeuangan;
 use App\Services\ActivityLogger;
+use App\Services\PaymentGatewayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,12 +81,12 @@ class InfaqController extends BaseApiController
     /**
      * AD 3: Webhook Callback dari Payment Gateway.
      */
-    public function callback(Request $request): JsonResponse
+    public function callback(Request $request, PaymentGatewayService $paymentGateway): JsonResponse
     {
         $signature = $request->header('X-Callback-Signature') ?? $request->input('signature');
         $payload = $request->all();
 
-        if (! $this->paymentGateway->verifyCallback($payload, $signature)) {
+        if (! $paymentGateway->verifyCallback($payload, $signature)) {
             return $this->errorResponse('Callback tidak valid dan diabaikan.', 400);
         }
 

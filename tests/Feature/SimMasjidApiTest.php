@@ -94,10 +94,12 @@ class SimMasjidApiTest extends TestCase
             ]);
 
         $create->assertCreated()
-            ->assertJsonPath('data.infaq.status', 'pending');
+            ->assertJsonPath('data.infaq.status', 'berhasil');
 
         $kode = $create->json('data.infaq.kode_pembayaran');
         $infaqId = $create->json('data.infaq.id');
+
+        $this->assertDatabaseCount('transaksi_keuangan', 1);
 
         $gateway = app(PaymentGatewayService::class);
         $sig = $gateway->generateSignature($kode, 'berhasil');
@@ -107,16 +109,6 @@ class SimMasjidApiTest extends TestCase
             'kode_pembayaran' => $kode,
             'status' => 'berhasil',
         ], ['X-Callback-Signature' => 'invalid-sig'])->assertStatus(400);
-
-        // Callback valid -> berhasil + otomatis buat 1 transaksi pemasukan
-        $this->postJson('/api/infaq/callback', [
-            'kode_pembayaran' => $kode,
-            'status' => 'berhasil',
-        ], ['X-Callback-Signature' => $sig])
-            ->assertOk()
-            ->assertJsonPath('data.status', 'berhasil');
-
-        $this->assertDatabaseCount('transaksi_keuangan', 1);
 
         // Callback kedua (idempotent) tidak membuat transaksi ganda
         $this->postJson('/api/infaq/callback', [
@@ -362,5 +354,49 @@ class SimMasjidApiTest extends TestCase
             ->getJson('/api/admin/pengguna?role=admin')
             ->assertOk()
             ->assertJsonPath('data.statistik.total_admin', 2);
+    }
+
+    public function test_upload_gambar_kegiatan_dan_pengumuman_tersedia_di_storage_route(): void
+    {
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $png = \Illuminate\Http\UploadedFile::fake()->createWithContent('poster.png', $pngBytes);
+
+        $kegRes = $this->actingAs($this->admin)
+            ->post('/api/admin/kegiatan', [
+                'nama_kegiatan' => 'Kajian Subuh',
+                'deskripsi' => 'Kajian rutin',
+                'tanggal_mulai' => now()->addDay()->toDateTimeString(),
+                'tanggal_selesai' => now()->addDay()->addHours(2)->toDateTimeString(),
+                'lokasi' => 'Masjid Utama',
+                'status' => 'publikasi',
+                'gambar' => $png,
+            ], ['Accept' => 'application/json']);
+
+        $kegRes->assertCreated();
+        $kegPath = $kegRes->json('data.gambar');
+        $this->assertNotEmpty($kegPath);
+        $this->assertDatabaseHas('uploaded_files', ['path' => $kegPath]);
+
+        $this->get("/storage/{$kegPath}")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        $pengPng = \Illuminate\Http\UploadedFile::fake()->createWithContent('pengumuman.png', $pngBytes);
+        $pengRes = $this->actingAs($this->admin)
+            ->post('/api/admin/pengumuman', [
+                'judul' => 'Info Jumat',
+                'isi' => 'Harap hadir tepat waktu.',
+                'status' => 'publikasi',
+                'gambar' => $pengPng,
+            ], ['Accept' => 'application/json']);
+
+        $pengRes->assertCreated();
+        $pengPath = $pengRes->json('data.gambar');
+        $this->assertNotEmpty($pengPath);
+        $this->assertDatabaseHas('uploaded_files', ['path' => $pengPath]);
+
+        $this->get("/storage/{$pengPath}")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
     }
 }

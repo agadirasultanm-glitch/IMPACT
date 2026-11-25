@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\Pengumuman;
 use App\Services\ActivityLogger;
+use App\Services\FileStorageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class PengumumanController extends BaseApiController
@@ -76,7 +76,7 @@ class PengumumanController extends BaseApiController
 
         $gambarPath = null;
         if ($request->hasFile('gambar')) {
-            $gambarPath = $request->file('gambar')->store('pengumuman', 'public');
+            $gambarPath = FileStorageService::store($request->file('gambar'), 'pengumuman');
         }
 
         $pengumuman = Pengumuman::create([
@@ -111,10 +111,8 @@ class PengumumanController extends BaseApiController
         ]);
 
         if ($request->hasFile('gambar')) {
-            if ($pengumuman->gambar) {
-                Storage::disk('public')->delete($pengumuman->gambar);
-            }
-            $validated['gambar'] = $request->file('gambar')->store('pengumuman', 'public');
+            FileStorageService::delete($pengumuman->gambar);
+            $validated['gambar'] = FileStorageService::store($request->file('gambar'), 'pengumuman');
         }
 
         if (isset($validated['status'])) {
@@ -140,9 +138,7 @@ class PengumumanController extends BaseApiController
             return $this->errorResponse('Pengumuman tidak ditemukan.', 404);
         }
 
-        if ($pengumuman->gambar) {
-            Storage::disk('public')->delete($pengumuman->gambar);
-        }
+        FileStorageService::delete($pengumuman->gambar);
 
         $pengumuman->delete();
 
