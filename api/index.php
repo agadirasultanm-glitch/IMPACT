@@ -39,13 +39,14 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
     // Map Vercel/Neon DATABASE_URL -> Laravel DB_URL (PostgreSQL)
     $databaseUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? getenv('DATABASE_URL');
     if (is_string($databaseUrl) && $databaseUrl !== '') {
-        // Older libpq without SNI requires Neon endpoint ID in query options
+        // Older libpq without SNI requires Neon endpoint ID via PGOPTIONS
         $pgHost = parse_url($databaseUrl, PHP_URL_HOST);
-        if (is_string($pgHost) && str_contains($pgHost, '.neon.tech') && !str_contains($databaseUrl, 'options=')) {
+        if (is_string($pgHost) && str_contains($pgHost, '.neon.tech')) {
             $firstLabel = explode('.', $pgHost)[0];
             $endpointId = preg_replace('/-pooler$/', '', $firstLabel);
-            $sep = str_contains($databaseUrl, '?') ? '&' : '?';
-            $databaseUrl .= $sep . 'options=' . rawurlencode('endpoint=' . $endpointId);
+            $_ENV['PGOPTIONS'] = "endpoint={$endpointId}";
+            $_SERVER['PGOPTIONS'] = "endpoint={$endpointId}";
+            putenv("PGOPTIONS=endpoint={$endpointId}");
         }
 
         $_ENV['DB_CONNECTION'] = 'pgsql';
