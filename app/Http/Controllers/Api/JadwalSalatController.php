@@ -40,10 +40,25 @@ class JadwalSalatController extends BaseApiController
             $apiWarning = 'Waktu salat sementara tidak dapat diambil dari Prayer Time API.';
         }
 
+        $orderCase = "CASE waktu_salat WHEN 'subuh' THEN 1 WHEN 'zuhur' THEN 2 WHEN 'asar' THEN 3 WHEN 'maghrib' THEN 4 WHEN 'isya' THEN 5 ELSE 6 END";
+
         $jadwalPetugas = JadwalPetugas::with('petugas')
             ->whereDate('tanggal', $tanggal)
-            ->orderByRaw("CASE waktu_salat WHEN 'subuh' THEN 1 WHEN 'zuhur' THEN 2 WHEN 'asar' THEN 3 WHEN 'maghrib' THEN 4 WHEN 'isya' THEN 5 ELSE 6 END")
+            ->orderByRaw($orderCase)
             ->get();
+
+        // Jika belum ada jadwal khusus hari ini, tampilkan jadwal petugas terbaru yang sudah ditentukan admin
+        if ($jadwalPetugas->isEmpty()) {
+            $latestDate = JadwalPetugas::whereDate('tanggal', '<=', $tanggal)->max('tanggal')
+                ?? JadwalPetugas::max('tanggal');
+
+            if ($latestDate) {
+                $jadwalPetugas = JadwalPetugas::with('petugas')
+                    ->whereDate('tanggal', $latestDate)
+                    ->orderByRaw($orderCase)
+                    ->get();
+            }
+        }
 
         return $this->successResponse([
             'masjid' => [
