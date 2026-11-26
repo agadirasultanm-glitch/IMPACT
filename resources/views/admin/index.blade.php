@@ -957,6 +957,13 @@
     let keuSearchTimer = null;
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function localDateStr(dt = new Date()) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function renderLineChart(canvasId, existingChart, labels, pemasukanData, pengeluaranData) {
@@ -1245,7 +1252,7 @@
             document.getElementById('trx-keterangan').value = trx.keterangan || '';
         } else {
             document.getElementById('form-transaksi').reset();
-            document.getElementById('trx-tanggal').value = new Date().toISOString().slice(0, 10);
+            document.getElementById('trx-tanggal').value = localDateStr();
         }
         openModal('modal-transaksi');
     }
@@ -1315,8 +1322,8 @@
 
     function openLaporanModal() {
         const now = new Date();
-        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+        const firstDay = localDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
+        const lastDay = localDateStr(new Date(now.getFullYear(), now.getMonth() + 1, 0));
         document.getElementById('lap-mulai').value = firstDay;
         document.getElementById('lap-selesai').value = lastDay;
         document.getElementById('lap-preview-box').classList.add('hidden');
@@ -1550,7 +1557,7 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `rekap-infaq-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `rekap-infaq-${localDateStr()}.csv`;
         a.click();
     }
 
@@ -1962,13 +1969,13 @@
         start.setDate(d.getDate() + diffToMon);
         const end = new Date(start);
         end.setDate(start.getDate() + 6);
-        const fmt = (dt) => dt.toISOString().slice(0, 10);
+        const fmt = (dt) => localDateStr(dt);
         return { start: fmt(start), end: fmt(end), startObj: start, endObj: end };
     }
 
     async function loadAdminJadwal() {
         const dateInput = document.getElementById('jadwal-pekan-date');
-        if (!dateInput.value) dateInput.value = new Date().toISOString().slice(0, 10);
+        if (!dateInput.value) dateInput.value = localDateStr();
 
         const week = getWeekRange(dateInput.value);
         document.getElementById('jadwal-pekan-label').textContent = `Pekan ${formatTanggal(week.start)} - ${formatTanggal(week.end)}`;
@@ -2036,7 +2043,7 @@
 
     function openPetugasModal() { openModal('modal-petugas'); }
     function openJadwalModal() {
-        document.getElementById('jp-tanggal').value = document.getElementById('jadwal-pekan-date').value || new Date().toISOString().slice(0, 10);
+        document.getElementById('jp-tanggal').value = document.getElementById('jadwal-pekan-date').value || localDateStr();
         openModal('modal-jadwal');
     }
 
