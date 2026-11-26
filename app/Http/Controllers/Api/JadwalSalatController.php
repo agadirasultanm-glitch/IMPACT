@@ -47,9 +47,11 @@ class JadwalSalatController extends BaseApiController
             ->orderByRaw($orderCase)
             ->get();
 
-        // Jika belum ada jadwal khusus hari ini, tampilkan jadwal petugas terbaru yang sudah ditentukan admin
+        // Jika belum ada jadwal khusus hari ini, tampilkan jadwal petugas terdekat yang ditentukan admin
+        // Prioritas: tanggal <= hari ini (terbaru), fallback ke tanggal berikutnya, fallback ke tanggal manapun
         if ($jadwalPetugas->isEmpty()) {
             $latestDate = JadwalPetugas::whereDate('tanggal', '<=', $tanggal)->max('tanggal')
+                ?? JadwalPetugas::whereDate('tanggal', '>=', $tanggal)->min('tanggal')
                 ?? JadwalPetugas::max('tanggal');
 
             if ($latestDate) {

@@ -192,24 +192,34 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 6. Contoh Jadwal Petugas
-        JadwalPetugas::firstOrCreate(
-            [
-                'petugas_id' => $petugas1->id,
-                'tanggal' => now()->toDateString(),
-                'waktu_salat' => 'subuh',
-                'jenis_tugas' => 'imam',
-            ]
-        );
+        // 6. Contoh Jadwal Petugas — seed untuk hari ini & 7 hari ke depan (timezone WIB)
+        $today = now('Asia/Jakarta')->toDateString();
 
-        JadwalPetugas::firstOrCreate(
-            [
-                'petugas_id' => $petugas2->id,
-                'tanggal' => now()->toDateString(),
-                'waktu_salat' => 'subuh',
-                'jenis_tugas' => 'muazin',
-            ]
-        );
+        $jadwalContoh = [
+            ['waktu_salat' => 'subuh',   'jenis_tugas' => 'imam',   'petugas_id' => $petugas1->id],
+            ['waktu_salat' => 'subuh',   'jenis_tugas' => 'muazin', 'petugas_id' => $petugas2->id],
+            ['waktu_salat' => 'zuhur',   'jenis_tugas' => 'imam',   'petugas_id' => $petugas1->id],
+            ['waktu_salat' => 'zuhur',   'jenis_tugas' => 'muazin', 'petugas_id' => $petugas2->id],
+            ['waktu_salat' => 'asar',    'jenis_tugas' => 'imam',   'petugas_id' => $petugas3->id],
+            ['waktu_salat' => 'asar',    'jenis_tugas' => 'muazin', 'petugas_id' => $petugas2->id],
+            ['waktu_salat' => 'maghrib', 'jenis_tugas' => 'imam',   'petugas_id' => $petugas1->id],
+            ['waktu_salat' => 'maghrib', 'jenis_tugas' => 'muazin', 'petugas_id' => $petugas2->id],
+            ['waktu_salat' => 'isya',    'jenis_tugas' => 'imam',   'petugas_id' => $petugas3->id],
+            ['waktu_salat' => 'isya',    'jenis_tugas' => 'muazin', 'petugas_id' => $petugas2->id],
+        ];
+
+        // Seed untuk hari ini + 7 hari ke depan agar selalu ada data terbaru
+        for ($i = 0; $i <= 7; $i++) {
+            $tgl = now('Asia/Jakarta')->addDays($i)->toDateString();
+            foreach ($jadwalContoh as $j) {
+                JadwalPetugas::firstOrCreate([
+                    'petugas_id'  => $j['petugas_id'],
+                    'tanggal'     => $tgl,
+                    'waktu_salat' => $j['waktu_salat'],
+                    'jenis_tugas' => $j['jenis_tugas'],
+                ]);
+            }
+        }
 
         // 7. Log Aktivitas Inisialisasi
         LogAktivitas::create([
