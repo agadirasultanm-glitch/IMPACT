@@ -99,20 +99,19 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
 
     // Auto-run pending migrations & initial seed once per cold start when using Postgres
     $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? '';
-    $migratedFlag = '/tmp/.migrated_v2';
+    $migratedFlag = '/tmp/.migrated_v3';
     if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
         try {
             $app->make(ConsoleKernel::class)->bootstrap();
             $db = \Illuminate\Support\Facades\DB::connection('pgsql');
-            // Prevent concurrent cold starts from racing on CREATE TABLE migrations
+            // Prevent concurrent cold starts from racing on migrations
             $db->statement('SELECT pg_advisory_lock(987654321)');
             try {
                 $needsSeed = !Schema::hasTable('users');
-                if ($needsSeed || !Schema::hasTable('uploaded_files')) {
-                    Artisan::call('migrate', ['--force' => true]);
-                    if ($needsSeed) {
-                        Artisan::call('db:seed', ['--force' => true]);
-                    }
+                // Selalu jalankan migrate untuk pending migrations (termasuk migration baru)
+                Artisan::call('migrate', ['--force' => true]);
+                if ($needsSeed) {
+                    Artisan::call('db:seed', ['--force' => true]);
                 }
                 @touch($migratedFlag);
             } finally {
