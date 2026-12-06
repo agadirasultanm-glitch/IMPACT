@@ -36,23 +36,38 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
         putenv("APP_KEY={$cleanKey}");
     }
 
-    // Map Vercel/Neon DATABASE_URL -> individual Laravel DB_* env vars (PostgreSQL)
-    $databaseUrl = $_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? getenv('DATABASE_URL');
-    if (is_string($databaseUrl) && $databaseUrl !== '') {
-        $parts = parse_url($databaseUrl);
+    // Helper to read env across $_ENV, $_SERVER, and getenv()
+    $getEnv = function (string $key): ?string {
+        $val = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+        if (!is_string($val)) {
+            return null;
+        }
+        $val = trim($val, "\"' \t\r\n");
+        return $val !== '' ? $val : null;
+    };
 
-        $setEnv = function (string $key, string $val) {
-            $_ENV[$key] = $val;
-            $_SERVER[$key] = $val;
-            putenv("{$key}={$val}");
-        };
+    $setEnv = function (string $key, string $val): void {
+        $_ENV[$key] = $val;
+        $_SERVER[$key] = $val;
+        putenv("{$key}={$val}");
+    };
+
+    // Map Vercel/Neon connection URLs or PG* env vars -> individual Laravel DB_* env vars (PostgreSQL)
+    $databaseUrl = $getEnv('DATABASE_URL')
+        ?? $getEnv('POSTGRES_URL')
+        ?? $getEnv('POSTGRES_URL_NON_POOLING')
+        ?? $getEnv('DATABASE_URL_UNPOOLED')
+        ?? $getEnv('DB_URL');
+
+    if ($databaseUrl !== null) {
+        $parts = parse_url($databaseUrl);
 
         $setEnv('DB_CONNECTION', 'pgsql');
         $setEnv('DB_HOST', $parts['host'] ?? '127.0.0.1');
         $setEnv('DB_PORT', (string) ($parts['port'] ?? 5432));
         $setEnv('DB_DATABASE', ltrim($parts['path'] ?? '/neondb', '/'));
-        $setEnv('DB_USERNAME', $parts['user'] ?? '');
-        $setEnv('DB_PASSWORD', $parts['pass'] ?? '');
+        $setEnv('DB_USERNAME', isset($parts['user']) ? urldecode($parts['user']) : '');
+        $setEnv('DB_PASSWORD', isset($parts['pass']) ? urldecode($parts['pass']) : '');
         $setEnv('DB_SSLMODE', 'require');
 
         // Neon requires endpoint ID for libpq without SNI — pass via server_options
@@ -61,7 +76,22 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
             $firstLabel = explode('.', $pgHost)[0];
             $endpointId = preg_replace('/-pooler$/', '', $firstLabel);
             $setEnv('NEON_ENDPOINT_ID', $endpointId);
-            // Also set PGOPTIONS as a belt-and-suspenders fallback
+            $setEnv('PGOPTIONS', "endpoint={$endpointId}");
+        }
+    } elseif ($getEnv('PGHOST') !== null || $getEnv('POSTGRES_HOST') !== null) {
+        $pgHost = $getEnv('PGHOST') ?? $getEnv('POSTGRES_HOST');
+        $setEnv('DB_CONNECTION', 'pgsql');
+        $setEnv('DB_HOST', $pgHost);
+        $setEnv('DB_PORT', $getEnv('PGPORT') ?? '5432');
+        $setEnv('DB_DATABASE', $getEnv('PGDATABASE') ?? $getEnv('POSTGRES_DATABASE') ?? 'neondb');
+        $setEnv('DB_USERNAME', $getEnv('PGUSER') ?? $getEnv('POSTGRES_USER') ?? '');
+        $setEnv('DB_PASSWORD', $getEnv('PGPASSWORD') ?? $getEnv('POSTGRES_PASSWORD') ?? '');
+        $setEnv('DB_SSLMODE', 'require');
+
+        if (str_contains($pgHost, '.neon.tech')) {
+            $firstLabel = explode('.', $pgHost)[0];
+            $endpointId = preg_replace('/-pooler$/', '', $firstLabel);
+            $setEnv('NEON_ENDPOINT_ID', $endpointId);
             $setEnv('PGOPTIONS', "endpoint={$endpointId}");
         }
     } else {
@@ -99,8 +129,9 @@ if (isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
 
     // Auto-run pending migrations & initial seed once per cold start when using Postgres
     $dbConn = $_ENV['DB_CONNECTION'] ?? $_SERVER['DB_CONNECTION'] ?? '';
+    $dbHost = $_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? getenv('DB_HOST') ?: '';
     $migratedFlag = '/tmp/.migrated_v3';
-    if ($dbConn === 'pgsql' && !file_exists($migratedFlag)) {
+    if ($dbConn === 'pgsql' && $dbHost !== '' && $dbHost !== '127.0.0.1' && !file_exists($migratedFlag)) {
         try {
             $app->make(ConsoleKernel::class)->bootstrap();
             $db = \Illuminate\Support\Facades\DB::connection('pgsql');
