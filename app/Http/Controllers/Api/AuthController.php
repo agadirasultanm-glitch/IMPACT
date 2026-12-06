@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Models\User;
 use App\Services\ActivityLogger;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -17,6 +19,10 @@ class AuthController extends BaseApiController
      */
     public function register(Request $request): JsonResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -27,25 +33,38 @@ class AuthController extends BaseApiController
             'tanggal_lahir' => ['nullable', 'date'],
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-            'role' => 'jamaah',
-            'alamat' => $validated['alamat'] ?? null,
-            'no_telepon' => $validated['no_telepon'] ?? null,
-            'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
-            'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
-        ]);
+        try {
+            $result = DB::transaction(function () use ($validated) {
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => $validated['password'],
+                    'role' => 'jamaah',
+                    'alamat' => $validated['alamat'] ?? null,
+                    'no_telepon' => $validated['no_telepon'] ?? null,
+                    'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+                    'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+                ]);
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+                $token = $user->createToken('auth_token')->plainTextToken;
 
-        ActivityLogger::log($user->id, 'Registrasi akun jamaah', 'users', $user->id);
+                ActivityLogger::log($user->id, 'Registrasi akun jamaah', 'users', $user->id);
+
+                return [
+                    'user' => $user,
+                    'token' => $token,
+                ];
+            });
+        } catch (UniqueConstraintViolationException) {
+            return $this->errorResponse('Email sudah terdaftar.', 422, [
+                'email' => ['The email has already been taken.'],
+            ]);
+        }
 
         return $this->successResponse([
-            'user' => $user,
-            'role' => $user->role,
-            'token' => $token,
+            'user' => $result['user'],
+            'role' => $result['user']->role,
+            'token' => $result['token'],
         ], 'Registrasi berhasil.', 201);
     }
 
@@ -54,6 +73,10 @@ class AuthController extends BaseApiController
      */
     public function login(Request $request): JsonResponse
     {
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => strtolower(trim($request->input('email')))]);
+        }
+
         $validated = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],

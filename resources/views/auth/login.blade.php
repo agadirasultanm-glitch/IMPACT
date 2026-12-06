@@ -131,7 +131,7 @@
                                 class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#c9ccef] focus:outline-none focus:ring-2 focus:ring-[#ec3d56] focus:border-transparent transition">
                         </div>
                     </div>
-                    <button type="submit"
+                    <button type="submit" id="register-submit-btn"
                         class="btn-press w-full py-3 rounded-xl bg-[#ec3d56] hover:opacity-95 text-white font-bold text-base transition">
                         Daftar Sekarang
                     </button>
@@ -253,6 +253,11 @@
 
     document.getElementById('register-form').addEventListener('submit', async (e) => {
         e.preventDefault();
+        const btn = document.getElementById('register-submit-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+        }
         try {
             const res = await apiFetch('/auth/register', {
                 method: 'POST',
@@ -269,6 +274,10 @@
         } catch (err) {
             const detail = err.errors ? Object.values(err.errors).flat().join(', ') : err.message;
             showToast(detail, 'error');
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Daftar Sekarang';
+            }
         }
     });
 
