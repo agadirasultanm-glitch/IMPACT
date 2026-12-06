@@ -3,7 +3,7 @@
 @section('title', 'Masuk / Daftar — IMPACT Masjid')
 
 @section('content')
-<div id="auth-wrapper" class="min-h-screen flex flex-col lg:flex-row bg-[#f7f8ff]">
+<div id="auth-wrapper" class="min-h-screen flex flex-col lg:flex-row-reverse bg-[#f7f8ff]">
     <!-- Hero Panel (Jamaah: Coral di Kanan | Pengurus: Kuning di Kiri) -->
     <div id="hero-panel" class="relative lg:w-[54%] bg-[#ec3d56] text-white p-8 lg:p-14 flex flex-col justify-between overflow-hidden min-h-[300px] lg:min-h-screen transition-colors duration-500">
         <!-- Decorative circles -->

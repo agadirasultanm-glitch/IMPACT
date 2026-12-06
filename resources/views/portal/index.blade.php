@@ -8,16 +8,18 @@
     <header class="bg-[#ec3d56] text-white sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="/portal" class="flex items-center gap-2.5 font-extrabold text-base sm:text-lg shrink-0 group">
-                <span class="w-2.5 h-2.5 rounded-full bg-white/95 inline-block transition-transform group-hover:scale-125"></span>
+                <span class="w-8 h-8 rounded-full bg-white text-[#ec3d56] flex items-center justify-center shadow-xs transition-transform group-hover:scale-110">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-.6 0-1 .4-1 1v1.1C8.2 4.6 6 7 6 10v2H4v9h16v-9h-2v-2c0-3-2.2-5.4-5-5.9V3c0-.6-.4-1-1-1zm-2 11h4v6h-4v-6z"/></svg>
+                </span>
                 <span id="nav-masjid-name">IMPACT Masjid</span>
             </a>
 
             <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold">
-                <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn px-4 py-1.5 rounded-xl bg-black/20 text-white transition">Beranda</button>
-                <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn px-4 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Kegiatan</button>
-                <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn px-4 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Laporan Keuangan</button>
-                <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn px-4 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Pinjam Inventaris</button>
-                <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn px-4 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Berinfaq</button>
+                <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn px-5 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold shadow-xs transition">Beranda</button>
+                <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Kegiatan</button>
+                <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Laporan Keuangan</button>
+                <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Pinjam Inventaris</button>
+                <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Berinfaq</button>
             </nav>
 
             <div class="flex items-center gap-3" id="auth-nav-actions">
@@ -29,11 +31,11 @@
 
         <!-- Mobile Scrollable Nav -->
         <nav class="md:hidden border-t border-white/15 px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold">
-            <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-xl bg-black/20 text-white transition">Beranda</button>
-            <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Kegiatan</button>
-            <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Laporan Keuangan</button>
-            <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Pinjam Inventaris</button>
-            <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-xl text-white/90 hover:bg-white/15 transition">Berinfaq</button>
+            <button onclick="switchSection('beranda')" data-nav="beranda" class="nav-btn shrink-0 px-4 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold transition">Beranda</button>
+            <button onclick="switchSection('kegiatan')" data-nav="kegiatan" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Kegiatan</button>
+            <button onclick="switchSection('transparansi')" data-nav="transparansi" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Laporan Keuangan</button>
+            <button onclick="switchSection('peminjaman')" data-nav="peminjaman" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Pinjam Inventaris</button>
+            <button onclick="switchSection('infaq')" data-nav="infaq" class="nav-btn shrink-0 px-3.5 py-1.5 rounded-full text-white/95 hover:bg-white/15 transition">Berinfaq</button>
         </nav>
     </header>
 
@@ -42,78 +44,127 @@
         <!-- ==================== SECTION: BERANDA (PERSIS FIGMA) ==================== -->
         <section id="sec-beranda" class="portal-section active-section space-y-7">
             <!-- Hero Card Merah Coral Jadwal Salat Hari Ini -->
-            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl p-6 sm:p-8 text-white space-y-6 shadow-md">
-                <div class="pointer-events-none absolute -right-14 -top-14 w-56 h-56 rounded-full bg-white/10"></div>
-                <div class="pointer-events-none absolute -right-6 -bottom-16 w-40 h-40 rounded-full bg-[#fec227]/20"></div>
-                <div class="relative z-10">
-                    <span id="jadwal-tanggal-label" class="inline-block bg-white/95 text-[#0f0f3d] text-xs font-bold px-3.5 py-1 rounded-full mb-3 shadow-2xs">
-                        Memuat tanggal...
-                    </span>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">🕌 Jadwal Waktu Salat</h1>
-                    <p id="hero-masjid-alamat" class="text-white/90 text-xs sm:text-sm mt-1">
-                        Semoga Allah memudahkan kita untuk mendirikan salat tepat waktu dan berjamaah di masjid.
-                    </p>
-                </div>
+            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl p-6 sm:p-8 text-white shadow-md">
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Kiri: Tanggal, Judul, 5 Kartu Waktu Salat -->
+                    <div class="lg:col-span-8 space-y-5">
+                        <div>
+                            <span id="jadwal-tanggal-label" class="inline-flex items-center gap-1.5 bg-white/20 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full mb-3">
+                                📅 Memuat tanggal...
+                            </span>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Jadwal Salat Hari Ini</h1>
+                            <p id="hero-masjid-alamat" class="text-white/85 text-xs sm:text-sm mt-1">
+                                Waktu Sholat sesuai lokasi anda
+                            </p>
+                        </div>
 
-                <!-- 5 Kartu Waktu Salat (Berikutnya lebih besar & abu-abu seperti Figma) -->
-                <div id="jadwal-salat-pills" class="flex flex-wrap items-center gap-3 sm:gap-4"></div>
+                        <!-- 5 Kartu Waktu Salat (Putih, aktif Kuning dengan badge Berikut) -->
+                        <div id="jadwal-salat-pills" class="flex flex-wrap items-center gap-3"></div>
+                    </div>
 
-                <!-- Petugas Ibadah Hari Ini -->
-                <div class="pt-3 border-t border-white/20 flex flex-wrap items-center gap-2 text-xs">
-                    <span class="font-bold text-white/90 mr-1">🕌 Imam & Petugas Ibadah:</span>
-                    <div id="jadwal-petugas-list" class="flex flex-wrap gap-2"></div>
+                    <!-- Kanan: Salat Berikutnya Card -->
+                    <div class="lg:col-span-4 bg-white/15 backdrop-blur-xs rounded-2xl p-5 border border-white/15 space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs text-white/85 font-medium">Salat berikutnya</div>
+                                <div id="next-prayer-name" class="text-2xl font-extrabold mt-0.5">Asar</div>
+                            </div>
+                            <div id="next-prayer-time" class="text-3xl sm:text-4xl font-extrabold text-[#fec227] tracking-tight">14:55</div>
+                        </div>
+
+                        <div>
+                            <span id="next-prayer-countdown" class="inline-block bg-white text-[#ec3d56] text-xs font-bold px-3.5 py-1 rounded-full shadow-2xs">
+                                dalam beberapa saat
+                            </span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[11px] text-white/85 font-medium">
+                                <span id="prev-prayer-label">Zuhur 11:36</span>
+                                <span id="next-prayer-label">Asar 14:55</span>
+                            </div>
+                            <div class="relative w-full h-1.5 bg-white/25 rounded-full overflow-visible">
+                                <div id="prayer-progress-bar" class="h-full bg-white rounded-full" style="width: 65%"></div>
+                                <span id="prayer-progress-dot" class="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[#fec227] border-2 border-white shadow-xs" style="left: calc(65% - 6px)"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 text-xs text-white/85 pt-1">
+                            <span>📍</span>
+                            <span id="hero-lokasi-label">Surakarta dan sekitarnya</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Kegiatan Mendatang -->
             <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-extrabold text-[#0f0f3d]">Kegiatan Mendatang</h2>
-                    <button onclick="switchSection('kegiatan')" class="text-xs font-bold text-[#0f0f3d] hover:underline">Lihat semua →</button>
+                <div class="flex items-end justify-between">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-[#0f0f3d]">Kegiatan Mendatang</h2>
+                        <p class="text-xs text-[#6e7382] mt-0.5">Ikuti dan daftarkan diri pada kegiatan masjid.</p>
+                    </div>
+                    <button onclick="switchSection('kegiatan')" class="text-xs font-bold text-[#ec3d56] hover:underline">Lihat semua</button>
                 </div>
                 <div id="beranda-kegiatan" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
             </div>
 
             <!-- Row Bawah: Pengumuman (Kiri) + Transparansi Keuangan Ungu (Kanan) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                <div class="card-lift lg:col-span-6 bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-3">
+                <div class="card-lift lg:col-span-6 bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-base font-extrabold text-[#0f0f3d]">Pengumuman</h2>
-                        <button onclick="switchSection('pengumuman')" class="text-xs font-bold text-[#4e4b9f] hover:underline">Lihat semua →</button>
+                        <button onclick="switchSection('pengumuman')" class="text-xs font-bold text-[#ec3d56] hover:underline">Lihat semua</button>
                     </div>
                     <div id="beranda-pengumuman" class="divide-y divide-gray-100 text-sm"></div>
                 </div>
 
                 <div class="card-lift relative overflow-hidden lg:col-span-6 bg-[#4e4b9f] rounded-3xl p-6 text-white flex flex-col justify-between space-y-4 shadow-sm">
-                    <div class="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-white/10"></div>
-                    <div class="relative z-10 flex items-center justify-between">
-                        <h2 class="text-base font-extrabold">Transparansi Keuangan</h2>
-                        <button onclick="switchSection('transparansi')" class="text-xs font-semibold text-white/85 hover:underline">Detail →</button>
+                    <div class="relative z-10 flex items-start justify-between">
+                        <div>
+                            <h2 class="text-base font-extrabold">Transparansi Keuangan</h2>
+                            <p class="text-[11px] text-white/75 mt-0.5">Ringkasan 6 bulan terakhir</p>
+                        </div>
+                        <button onclick="switchSection('transparansi')" class="text-xs font-bold text-[#fec227] hover:underline">Lihat laporan</button>
                     </div>
                     <div id="beranda-transparansi" class="relative z-10 grid grid-cols-3 gap-3">
                         <div>
-                            <div class="text-xs text-white/75">Pemasukan</div>
-                            <div class="text-lg sm:text-xl font-extrabold text-[#fec227] mt-1">Rp 0</div>
+                            <div class="text-xs text-white/80">Pemasukan</div>
+                            <div class="text-base sm:text-xl font-extrabold text-[#00e600] mt-0.5">Rp 0</div>
                         </div>
                         <div>
-                            <div class="text-xs text-white/75">Pengeluaran</div>
-                            <div class="text-lg sm:text-xl font-extrabold text-[#ec3d56] mt-1">Rp 0</div>
+                            <div class="text-xs text-white/80">Pengeluaran</div>
+                            <div class="text-base sm:text-xl font-extrabold text-[#ff3b3b] mt-0.5">Rp 0</div>
                         </div>
                         <div>
-                            <div class="text-xs text-white/75">Saldo</div>
-                            <div class="text-lg sm:text-xl font-extrabold text-white mt-1">Rp 0</div>
+                            <div class="text-xs text-white/80">Saldo</div>
+                            <div class="text-base sm:text-xl font-extrabold text-white mt-0.5">Rp 0</div>
                         </div>
                     </div>
+                    <!-- Mini Bar Chart -->
+                    <div id="beranda-mini-chart" class="relative z-10 pt-2 flex items-end justify-between gap-3 h-24"></div>
                 </div>
             </div>
         </section>
 
         <!-- SECTION: KEGIATAN (PERSIS FIGMA) -->
-        <section id="sec-kegiatan" class="portal-section space-y-7">
-            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md">
-                <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
-                <h1 class="relative z-10 text-2xl sm:text-3xl font-extrabold">Kegiatan Masjid</h1>
-                <p class="relative z-10 text-xs sm:text-sm text-white/90 mt-1">Jadwal kegiatan dan acara yang akan datang.</p>
+        <section id="sec-kegiatan" class="portal-section space-y-6">
+            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md space-y-5">
+                <div class="relative z-10">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">Kegiatan Masjid</h1>
+                    <p class="text-xs sm:text-sm text-white/90 mt-1">Jadwal kegiatan dan acara yang akan datang.</p>
+                </div>
+                <div class="relative z-10 flex flex-wrap items-center gap-2" id="kegiatan-filter-pills">
+                    <button type="button" onclick="filterKegiatan('Semua', this)" class="keg-filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white text-[#ec3d56] shadow-2xs transition">Semua</button>
+                    <button type="button" onclick="filterKegiatan('Kajian', this)" class="keg-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/20 text-white hover:bg-white/30 transition">Kajian</button>
+                    <button type="button" onclick="filterKegiatan('Sosial', this)" class="keg-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/20 text-white hover:bg-white/30 transition">Sosial</button>
+                    <button type="button" onclick="filterKegiatan('Pengajian', this)" class="keg-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/20 text-white hover:bg-white/30 transition">Pengajian</button>
+                    <button type="button" onclick="filterKegiatan('Anak', this)" class="keg-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-white/20 text-white hover:bg-white/30 transition">Anak</button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span id="kegiatan-count-label" class="font-bold text-[#0f0f3d]">0 kegiatan mendatang</span>
+                <span class="text-[#6e7382] font-medium">Urutkan: <strong class="text-[#0f0f3d]">Terdekat</strong></span>
             </div>
             <div id="list-kegiatan" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
@@ -130,38 +181,136 @@
 
         <!-- SECTION: LAPORAN KEUANGAN / TRANSPARANSI (PERSIS FIGMA) -->
         <section id="sec-transparansi" class="portal-section space-y-6">
-            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md">
-                <div class="pointer-events-none absolute -right-10 -top-10 w-44 h-44 rounded-full bg-white/10"></div>
-                <h1 class="relative z-10 text-2xl sm:text-3xl font-extrabold">Laporan Keuangan</h1>
-                <p class="relative z-10 text-xs sm:text-sm text-white/90 mt-1">Transparansi pemasukan dan pengeluaran masjid.</p>
+            <div class="relative overflow-hidden bg-[#ec3d56] rounded-3xl px-7 py-8 text-white shadow-md space-y-5">
+                <div class="relative z-10">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">Laporan Keuangan</h1>
+                    <p class="text-xs sm:text-sm text-white/90 mt-1">Transparansi pemasukan dan pengeluaran masjid.</p>
+                </div>
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                    <span class="inline-block bg-white text-[#ec3d56] text-xs font-bold px-4 py-1.5 rounded-full shadow-2xs">
+                        Tahun {{ date('Y') }}
+                    </span>
+                    <button type="button" onclick="window.print()" class="btn-press inline-flex items-center gap-1.5 bg-white text-[#0f0f3d] text-xs font-bold px-4 py-2 rounded-xl shadow-2xs hover:bg-gray-50 transition">
+                        <span>⬇</span> Unduh Laporan
+                    </button>
+                </div>
             </div>
 
-            <!-- 3 Summary Cards: Kuning, Coral, Abu-abu -->
+            <!-- 3 Summary Cards: Hijau, Merah, Indigo -->
             <div id="transparansi-summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div class="card-lift bg-[#fec227] rounded-2xl p-6 text-[#0f0f3d] shadow-xs">
-                    <div class="text-xs font-semibold">Total Pemasukan</div>
-                    <div id="trans-sum-masuk" class="text-2xl font-extrabold mt-1">Rp 0</div>
+                <div class="card-lift bg-[#00d900] rounded-2xl p-5 text-white shadow-xs flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center text-lg font-bold shrink-0">↑</div>
+                        <div>
+                            <div class="text-xs font-semibold text-white/90">Total Pemasukan</div>
+                            <div id="trans-sum-masuk" class="text-xl sm:text-2xl font-extrabold mt-0.5">Rp 0</div>
+                        </div>
+                    </div>
+                    <span class="self-start bg-white/25 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">+12%</span>
                 </div>
-                <div class="card-lift bg-[#ec3d56] rounded-2xl p-6 text-white shadow-xs">
-                    <div class="text-xs font-semibold text-white/90">Total Pengeluaran</div>
-                    <div id="trans-sum-keluar" class="text-2xl font-extrabold mt-1">Rp 0</div>
+                <div class="card-lift bg-[#ff1f1f] rounded-2xl p-5 text-white shadow-xs flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center text-lg font-bold shrink-0">↓</div>
+                        <div>
+                            <div class="text-xs font-semibold text-white/90">Total Pengeluaran</div>
+                            <div id="trans-sum-keluar" class="text-xl sm:text-2xl font-extrabold mt-0.5">Rp 0</div>
+                        </div>
+                    </div>
+                    <span class="self-start bg-white/25 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">+3%</span>
                 </div>
-                <div class="card-lift bg-[#e5e7eb] rounded-2xl p-6 text-[#0f0f3d] shadow-xs">
-                    <div class="text-xs font-semibold">Saldo Akhir</div>
-                    <div id="trans-sum-saldo" class="text-2xl font-extrabold mt-1">Rp 0</div>
+                <div class="card-lift bg-[#4e4b9f] rounded-2xl p-5 text-white shadow-xs flex items-center gap-3.5">
+                    <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center text-lg shrink-0">💳</div>
+                    <div>
+                        <div class="text-xs font-semibold text-white/90">Saldo Akhir</div>
+                        <div id="trans-sum-saldo" class="text-xl sm:text-2xl font-extrabold mt-0.5">Rp 0</div>
+                        <div class="text-[10px] text-white/75 mt-0.5">Pemasukan dikurangi pengeluaran</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row: Arus Kas + Alokasi Pengeluaran -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0f0f3d]">Arus Kas Jun – Nov {{ date('Y') }}</h2>
+                            <p class="text-xs text-[#6e7382]">Perbandingan pemasukan dan pengeluaran per bulan</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-semibold text-[#0f0f3d]">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#00d900] inline-block"></span>Pemasukan</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ff1f1f] inline-block"></span>Pengeluaran</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-44 flex items-center justify-center">
+                        <svg viewBox="0 0 500 150" class="w-full h-full overflow-visible">
+                            <line x1="35" y1="20" x2="480" y2="20" stroke="#f1f5f9" stroke-dasharray="4 4"/>
+                            <line x1="35" y1="55" x2="480" y2="55" stroke="#f1f5f9" stroke-dasharray="4 4"/>
+                            <line x1="35" y1="90" x2="480" y2="90" stroke="#f1f5f9" stroke-dasharray="4 4"/>
+                            <line x1="35" y1="125" x2="480" y2="125" stroke="#e2e8f0"/>
+                            <text x="0" y="24" font-size="10" fill="#94a3b8">8 jt</text>
+                            <text x="0" y="59" font-size="10" fill="#94a3b8">6 jt</text>
+                            <text x="0" y="94" font-size="10" fill="#94a3b8">4 jt</text>
+                            <text x="0" y="129" font-size="10" fill="#94a3b8">Rp 0</text>
+                            <path d="M 60 85 Q 140 60, 145 65 T 230 72 T 315 52 T 400 62 T 470 42" fill="none" stroke="#00d900" stroke-width="2.5"/>
+                            <path d="M 60 110 Q 140 105, 145 106 T 230 108 T 315 102 T 400 106 T 470 104" fill="none" stroke="#ff1f1f" stroke-width="2"/>
+                            <circle cx="60" cy="85" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <circle cx="145" cy="65" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <circle cx="230" cy="72" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <circle cx="315" cy="52" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <circle cx="400" cy="62" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <circle cx="470" cy="42" r="4" fill="#fff" stroke="#00d900" stroke-width="2"/>
+                            <text x="52" y="143" font-size="10" fill="#6e7382">Jun</text>
+                            <text x="137" y="143" font-size="10" fill="#6e7382">Jul</text>
+                            <text x="220" y="143" font-size="10" fill="#6e7382">Agu</text>
+                            <text x="305" y="143" font-size="10" fill="#6e7382">Sep</text>
+                            <text x="392" y="143" font-size="10" fill="#6e7382">Okt</text>
+                            <text x="462" y="143" font-size="10" fill="#6e7382">Nov</text>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4">
+                    <div>
+                        <h2 class="text-base font-extrabold text-[#0f0f3d]">Alokasi Pengeluaran</h2>
+                        <p class="text-xs text-[#6e7382]">Berdasarkan kategori</p>
+                    </div>
+                    <div class="flex items-center gap-6 pt-2">
+                        <div class="relative w-32 h-32 shrink-0">
+                            <svg viewBox="0 0 36 36" class="w-full h-full -rotate-90">
+                                <circle cx="18" cy="18" r="14" fill="none" stroke="#ff1f1f" stroke-width="4.5" stroke-dasharray="35 100"/>
+                                <circle cx="18" cy="18" r="14" fill="none" stroke="#fec227" stroke-width="4.5" stroke-dasharray="22 100" stroke-dashoffset="-36"/>
+                                <circle cx="18" cy="18" r="14" fill="none" stroke="#4e4b9f" stroke-width="4.5" stroke-dasharray="18 100" stroke-dashoffset="-59"/>
+                                <circle cx="18" cy="18" r="14" fill="none" stroke="#00d900" stroke-width="4.5" stroke-dasharray="14 100" stroke-dashoffset="-78"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                <span class="text-xs font-extrabold text-[#0f0f3d]">Total</span>
+                                <span class="text-[10px] text-[#6e7382]">100%</span>
+                            </div>
+                        </div>
+                        <div class="flex-1 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between"><span class="flex items-center gap-2 font-semibold text-[#0f0f3d]"><span class="w-2.5 h-1.5 rounded-full bg-[#ff1f1f]"></span>Operasional</span><span class="font-bold text-[#0f0f3d]">40%</span></div>
+                            <div class="flex items-center justify-between"><span class="flex items-center gap-2 font-semibold text-[#0f0f3d]"><span class="w-2.5 h-1.5 rounded-full bg-[#fec227]"></span>Pemeliharaan</span><span class="font-bold text-[#0f0f3d]">25%</span></div>
+                            <div class="flex items-center justify-between"><span class="flex items-center gap-2 font-semibold text-[#0f0f3d]"><span class="w-2.5 h-1.5 rounded-full bg-[#4e4b9f]"></span>Kegiatan</span><span class="font-bold text-[#0f0f3d]">20%</span></div>
+                            <div class="flex items-center justify-between"><span class="flex items-center gap-2 font-semibold text-[#0f0f3d]"><span class="w-2.5 h-1.5 rounded-full bg-[#00d900]"></span>Kebersihan</span><span class="font-bold text-[#0f0f3d]">15%</span></div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Tabel Laporan Publikasi -->
-            <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 overflow-x-auto shadow-2xs">
+            <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 overflow-x-auto shadow-2xs space-y-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-[#0f0f3d]">Laporan per Periode</h2>
+                    <p class="text-xs text-[#6e7382]">Rekap bulanan yang telah diaudit pengurus</p>
+                </div>
                 <table class="w-full text-left text-xs sm:text-sm">
                     <thead>
-                        <tr class="text-xs font-bold text-[#0f0f3d] border-b border-gray-100">
-                            <th class="pb-3 pr-3">Periode</th>
-                            <th class="pb-3 px-3">Pemasukan</th>
-                            <th class="pb-3 px-3">Pengeluaran</th>
-                            <th class="pb-3 px-3">Saldo Akhir</th>
-                            <th class="pb-3 pl-3">Dokumen</th>
+                        <tr class="text-xs font-bold text-[#6e7382] bg-[#f6f7fa] rounded-xl">
+                            <th class="py-3 px-4 rounded-l-xl">Periode</th>
+                            <th class="py-3 px-3">Pemasukan</th>
+                            <th class="py-3 px-3">Pengeluaran</th>
+                            <th class="py-3 px-3">Saldo Akhir</th>
+                            <th class="py-3 px-4 rounded-r-xl">Dokumen</th>
                         </tr>
                     </thead>
                     <tbody id="list-transparansi" class="divide-y divide-gray-100"></tbody>
@@ -184,71 +333,136 @@
                 <a href="/login" class="btn-press px-4 py-2 rounded-xl bg-[#ec3d56] text-white font-bold text-sm shrink-0">Masuk</a>
             </div>
 
-            <!-- Auth area: centered narrow cards -->
-            <div id="infaq-auth-area" class="max-w-xl mx-auto space-y-4">
+            <!-- Auth area: 2-column layout -->
+            <div id="infaq-auth-area" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Left Column: Nominal + Metode Pembayaran + Lanjut -->
+                <div class="lg:col-span-7 space-y-5">
+                    <!-- Card 1: Nominal input -->
+                    <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4 shadow-2xs">
+                        <div class="text-xs font-semibold text-[#6e7382]">Nominal infaq</div>
+                        <div class="flex items-end border-b-2 border-[#ec3d56] pb-2">
+                            <span class="text-xl font-bold text-[#6e7382] mr-2">Rp</span>
+                            <input type="number" id="infaq-jumlah" min="1000" step="1000" value="0" oninput="updateInfaqButtonState()"
+                                class="flex-1 text-3xl font-extrabold bg-transparent border-0 focus:outline-none text-[#0f0f3d] placeholder-gray-400"
+                                placeholder="0">
+                        </div>
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-semibold text-[#6e7382]">Pilih cepat</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="setInfaqNominal(10000)" class="btn-press px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 10.000</button>
+                                <button type="button" onclick="setInfaqNominal(25000)" class="btn-press px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 25.000</button>
+                                <button type="button" onclick="setInfaqNominal(50000)" class="btn-press px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 50.000</button>
+                                <button type="button" onclick="setInfaqNominal(100000)" class="btn-press px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 100.000</button>
+                                <button type="button" onclick="setInfaqNominal(250000)" class="btn-press px-3.5 py-1.5 rounded-full border border-[#e5e7eb] bg-white hover:border-[#ec3d56] hover:text-[#ec3d56] text-xs font-bold text-[#0f0f3d] transition">Rp 250.000</button>
+                            </div>
+                        </div>
+                        <button type="button" onclick="submitInfaq()"
+                            class="btn-press w-full py-3 rounded-xl bg-[#eef0f5] hover:bg-[#e2e5ee] text-[#0f0f3d] font-bold text-sm transition">
+                            Submit
+                        </button>
+                        <div id="infaq-instruction-box" class="hidden p-4 rounded-2xl bg-green-50 border border-green-200 space-y-2 text-sm modal-pop">
+                            <div class="font-bold text-green-800">✅ Infaq Berhasil Dicatat</div>
+                            <div id="infaq-instruction-detail" class="space-y-1 text-xs text-[#0f0f3d]"></div>
+                        </div>
+                    </div>
 
-                <!-- Card 1: Nominal input -->
-                <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-5 shadow-2xs">
-                    <div class="text-xs font-semibold text-[#4a4a7a] uppercase tracking-wide">Nominal infaq</div>
-                    <!-- Big bottom-border-only Rp input -->
-                    <div class="flex items-end border-b-2 border-black pb-2">
-                        <span class="text-2xl font-bold text-[#0f0f3d] mr-1">Rp</span>
-                        <input type="number" id="infaq-jumlah" min="1000" step="1000" value="0" oninput="updateInfaqButtonState()"
-                            class="flex-1 text-3xl font-bold bg-transparent border-0 focus:outline-none text-[#0f0f3d] placeholder-gray-400"
-                            placeholder="0">
+                    <!-- Card 2: Metode pembayaran -->
+                    <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4 shadow-2xs">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0f0f3d]">Metode pembayaran</h2>
+                            <p class="text-xs text-[#6e7382]">Pilih salah satu metode</p>
+                        </div>
+                        <div id="infaq-metode-list" class="space-y-3">
+                            <label class="flex items-center justify-between p-4 rounded-2xl border-2 border-[#ebebeb] bg-white has-[:checked]:border-[#ec3d56] has-[:checked]:bg-[#fde8eb]/40 cursor-pointer transition">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-10 h-10 rounded-xl bg-[#f6f7fa] text-[#ec3d56] flex items-center justify-center text-lg">📱</span>
+                                    <div>
+                                        <div class="text-sm font-bold text-[#0f0f3d]">QRIS</div>
+                                        <div class="text-xs text-[#6e7382]">Scan dengan aplikasi pembayaran apa pun</div>
+                                    </div>
+                                </div>
+                                <input type="radio" name="infaq-metode" value="qris" checked class="accent-[#ec3d56] w-4 h-4">
+                            </label>
+                            <label class="flex items-center justify-between p-4 rounded-2xl border-2 border-[#ebebeb] bg-white has-[:checked]:border-[#ec3d56] has-[:checked]:bg-[#fde8eb]/40 cursor-pointer transition">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-10 h-10 rounded-xl bg-[#f6f7fa] text-[#0f0f3d] flex items-center justify-center text-lg">🏛️</span>
+                                    <div>
+                                        <div class="text-sm font-bold text-[#0f0f3d]">Transfer Bank</div>
+                                        <div class="text-xs text-[#6e7382]">BCA, BRI, Mandiri, BSI</div>
+                                    </div>
+                                </div>
+                                <input type="radio" name="infaq-metode" value="va_bca" class="accent-[#ec3d56] w-4 h-4">
+                            </label>
+                            <label class="flex items-center justify-between p-4 rounded-2xl border-2 border-[#ebebeb] bg-white has-[:checked]:border-[#ec3d56] has-[:checked]:bg-[#fde8eb]/40 cursor-pointer transition">
+                                <div class="flex items-center gap-3.5">
+                                    <span class="w-10 h-10 rounded-xl bg-[#f6f7fa] text-[#0f0f3d] flex items-center justify-center text-lg">💳</span>
+                                    <div>
+                                        <div class="text-sm font-bold text-[#0f0f3d]">E-Wallet</div>
+                                        <div class="text-xs text-[#6e7382]">GoPay, OVO, DANA, ShopeePay</div>
+                                    </div>
+                                </div>
+                                <input type="radio" name="infaq-metode" value="ewallet" class="accent-[#ec3d56] w-4 h-4">
+                            </label>
+                        </div>
                     </div>
-                    <!-- Quick nominal chips -->
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="setInfaqNominal(20000)" class="btn-press px-3 py-1.5 rounded-full bg-[#f3f4f6] hover:bg-[#ec3d56] hover:text-white text-xs font-bold text-[#4a4a7a] transition">Rp 20.000</button>
-                        <button type="button" onclick="setInfaqNominal(50000)" class="btn-press px-3 py-1.5 rounded-full bg-[#f3f4f6] hover:bg-[#ec3d56] hover:text-white text-xs font-bold text-[#4a4a7a] transition">Rp 50.000</button>
-                        <button type="button" onclick="setInfaqNominal(100000)" class="btn-press px-3 py-1.5 rounded-full bg-[#f3f4f6] hover:bg-[#ec3d56] hover:text-white text-xs font-bold text-[#4a4a7a] transition">Rp 100.000</button>
-                        <button type="button" onclick="setInfaqNominal(500000)" class="btn-press px-3 py-1.5 rounded-full bg-[#f3f4f6] hover:bg-[#ec3d56] hover:text-white text-xs font-bold text-[#4a4a7a] transition">Rp 500.000</button>
-                    </div>
-                    <!-- Submit button -->
-                    <button type="button" onclick="submitInfaq()"
-                        class="btn-press w-full py-3 rounded-full bg-[#e5e7eb] hover:bg-[#d1d5db] text-[#0f0f3d] font-bold text-sm transition">
-                        Submit
+
+                    <button id="btn-infaq-cta" onclick="submitInfaq()"
+                        class="btn-press w-full py-3.5 rounded-2xl bg-[#ec3d56] hover:bg-[#d82e46] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <span>→</span> Lanjut ke Pembayaran
                     </button>
-                    <!-- Konfirmasi infaq (shown after submit) -->
-                    <div id="infaq-instruction-box" class="hidden p-4 rounded-2xl bg-green-50 border border-green-200 space-y-2 text-sm modal-pop">
-                        <div class="font-bold text-green-800">✅ Infaq Berhasil Dicatat</div>
-                        <div id="infaq-instruction-detail" class="space-y-1 text-xs text-[#0f0f3d]"></div>
-                    </div>
                 </div>
 
-                <!-- Card 2: Metode pembayaran (radio cards) -->
-                <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-3 shadow-2xs">
-                    <div class="text-xs font-semibold text-[#4a4a7a] uppercase tracking-wide">Metode pembayaran</div>
-                    <div id="infaq-metode-list" class="space-y-2.5">
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-[#f3f4f6] has-[:checked]:bg-rose-50 cursor-pointer border-2 border-transparent has-[:checked]:border-[#ec3d56] transition">
-                            <input type="radio" name="infaq-metode" value="qris" checked class="accent-[#ec3d56]">
-                            <span class="text-sm font-semibold text-[#0f0f3d]">QRIS</span>
-                        </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-rose-50 border border-gray-200 cursor-pointer border-2 has-[:checked]:border-[#ec3d56] transition">
-                            <input type="radio" name="infaq-metode" value="va_bca" class="accent-[#ec3d56]">
-                            <span class="text-sm font-semibold text-[#0f0f3d]">Virtual Account BCA</span>
-                        </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-rose-50 border border-gray-200 cursor-pointer border-2 has-[:checked]:border-[#ec3d56] transition">
-                            <input type="radio" name="infaq-metode" value="va_bri" class="accent-[#ec3d56]">
-                            <span class="text-sm font-semibold text-[#0f0f3d]">Virtual Account BRI</span>
-                        </label>
-                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-gray-50 has-[:checked]:bg-rose-50 border border-gray-200 cursor-pointer border-2 has-[:checked]:border-[#ec3d56] transition">
-                            <input type="radio" name="infaq-metode" value="ewallet" class="accent-[#ec3d56]">
-                            <span class="text-sm font-semibold text-[#0f0f3d]">E-Wallet</span>
-                        </label>
+                <!-- Right Column: Ringkasan + Penyaluran Infaq + Riwayat -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4 shadow-2xs">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0f0f3d]">Ringkasan</h2>
+                            <p class="text-xs text-[#6e7382]">Rincian infaq Anda</p>
+                        </div>
+                        <div class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="flex items-center justify-between"><span class="text-[#6e7382]">Nominal</span><span id="infaq-sum-nominal" class="font-bold text-[#0f0f3d]">Rp 0</span></div>
+                            <div class="flex items-center justify-between"><span class="text-[#6e7382]">Metode</span><span id="infaq-sum-metode" class="font-bold text-[#0f0f3d]">QRIS</span></div>
+                            <div class="flex items-center justify-between"><span class="text-[#6e7382]">Biaya admin</span><span class="font-bold text-[#0f0f3d]">Rp 0</span></div>
+                        </div>
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <span class="font-extrabold text-[#0f0f3d]">Total</span>
+                            <span id="infaq-sum-total" class="text-lg font-extrabold text-[#ec3d56]">Rp 0</span>
+                        </div>
+                        <div class="bg-[#e8f8ee] text-[#15803d] rounded-xl px-4 py-3 text-xs font-semibold flex items-center gap-2.5">
+                            <span>✅</span>
+                            <span>Tercatat otomatis di laporan keuangan</span>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Large CTA button -->
-                <button id="btn-infaq-cta" onclick="submitInfaq()"
-                    class="btn-press w-full py-4 rounded-full bg-[#e5e7eb] hover:bg-[#d1d5db] text-[#0f0f3d] font-bold text-base transition">
-                    Lanjut ke Pembayaran
-                </button>
+                    <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-4 shadow-2xs">
+                        <div>
+                            <h2 class="text-base font-extrabold text-[#0f0f3d]">Penyaluran Infaq</h2>
+                            <p class="text-xs text-[#6e7382]">Bulan {{ date('F Y') }}</p>
+                        </div>
+                        <div class="space-y-3 text-xs">
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-bold text-[#0f0f3d]"><span>Operasional masjid</span><span>40%</span></div>
+                                <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-[#ff1f1f] rounded-full" style="width:40%"></div></div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-bold text-[#0f0f3d]"><span>Kegiatan dakwah</span><span>25%</span></div>
+                                <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-[#fec227] rounded-full" style="width:25%"></div></div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-bold text-[#0f0f3d]"><span>Santunan sosial</span><span>20%</span></div>
+                                <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-[#4e4b9f] rounded-full" style="width:20%"></div></div>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div class="flex justify-between font-bold text-[#0f0f3d]"><span>Pemeliharaan</span><span>15%</span></div>
+                                <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-[#00d900] rounded-full" style="width:15%"></div></div>
+                            </div>
+                        </div>
+                    </div>
 
-                <!-- Riwayat Infaq -->
-                <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-3 shadow-2xs">
-                    <h3 class="text-sm font-bold text-[#0f0f3d]">Riwayat Infaq Saya</h3>
-                    <div id="list-riwayat-infaq" class="space-y-3 text-sm"></div>
+                    <div class="bg-white rounded-3xl border border-[#ebebeb] p-6 space-y-3 shadow-2xs">
+                        <h3 class="text-sm font-bold text-[#0f0f3d]">Riwayat Infaq Saya</h3>
+                        <div id="list-riwayat-infaq" class="space-y-3 text-sm"></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -446,9 +660,9 @@
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
             if (btn.dataset.nav === name) {
-                btn.className = 'nav-btn shrink-0 px-3.5 sm:px-4 py-1.5 rounded-xl bg-black/20 text-white font-semibold transition';
+                btn.className = 'nav-btn shrink-0 px-4 sm:px-5 py-1.5 rounded-full bg-white text-[#ec3d56] font-bold shadow-xs transition';
             } else {
-                btn.className = 'nav-btn shrink-0 px-3.5 sm:px-4 py-1.5 rounded-xl text-white/90 hover:bg-white/15 font-semibold transition';
+                btn.className = 'nav-btn shrink-0 px-3.5 sm:px-4 py-1.5 rounded-full text-white/95 hover:bg-white/15 font-semibold transition';
             }
         });
 
@@ -482,8 +696,10 @@
             document.getElementById('nav-masjid-name').textContent = d.masjid.nama_masjid;
             const footerName = document.getElementById('portal-footer-name');
             if (footerName) footerName.textContent = d.masjid.nama_masjid;
-            document.getElementById('hero-masjid-alamat').textContent = `Jadwal waktu salat di ${d.masjid.nama_masjid} (${d.masjid.alamat}). Semoga Allah memudahkan kita untuk salat tepat waktu dan berjamaah.`;
-            document.getElementById('jadwal-tanggal-label').textContent = d.waktu_salat?.tanggal || formatTanggal(d.tanggal);
+            document.getElementById('hero-masjid-alamat').textContent = `Waktu Sholat sesuai lokasi anda`;
+            const lokasiEl = document.getElementById('hero-lokasi-label');
+            if (lokasiEl && d.masjid?.alamat) lokasiEl.textContent = d.masjid.alamat;
+            document.getElementById('jadwal-tanggal-label').textContent = `📅 ${d.waktu_salat?.tanggal || formatTanggal(d.tanggal)}`;
 
             const j = d.waktu_salat?.jadwal || {};
             const activeKey = getActivePrayerKey(j);
@@ -495,24 +711,42 @@
                 ['isya', 'Isya', j.isya || '-'],
             ];
 
+            const activeIdx = items.findIndex(([k]) => k === activeKey);
+            const activeItem = items[activeIdx >= 0 ? activeIdx : 0];
+            const prevItem = items[activeIdx > 0 ? activeIdx - 1 : 0];
+            document.getElementById('next-prayer-name').textContent = activeItem[1];
+            document.getElementById('next-prayer-time').textContent = activeItem[2];
+            document.getElementById('prev-prayer-label').textContent = `${prevItem[1]} ${prevItem[2]}`;
+            document.getElementById('next-prayer-label').textContent = `${activeItem[1]} ${activeItem[2]}`;
+            if (activeItem[2] && activeItem[2].includes(':')) {
+                const now = new Date();
+                const [nh, nm] = activeItem[2].split(':').map(Number);
+                let diff = (nh * 60 + nm) - (now.getHours() * 60 + now.getMinutes());
+                if (diff < 0) diff += 24 * 60;
+                const hrs = Math.floor(diff / 60);
+                const mins = diff % 60;
+                document.getElementById('next-prayer-countdown').textContent = hrs > 0
+                    ? `dalam ${hrs} jam ${mins} menit`
+                    : `dalam ${mins} menit`;
+            }
+
             document.getElementById('jadwal-salat-pills').innerHTML = items.map(([key, label, waktu]) => {
                 const isNext = key === activeKey;
                 return isNext
-                    ? `<div class="bg-white/20 pulse-ring text-white rounded-2xl px-6 py-4 text-center shadow-sm min-w-[140px] border-2 border-white/40">
-                        <div class="text-[11px] font-bold text-white/80 uppercase tracking-wide">${label}</div>
-                        <div class="text-2xl font-extrabold mt-1">${waktu}</div>
-                        <div class="text-[10px] mt-1 bg-white text-[#ec3d56] font-bold px-2 py-0.5 rounded-full inline-block">🔔 Segera</div>
+                    ? `<div class="relative bg-[#fec227] text-[#0f0f3d] rounded-2xl px-4 py-3 min-w-[106px] shadow-md">
+                        <span class="absolute -top-2.5 right-2 bg-[#0f0f3d] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">Berikut</span>
+                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-[#0f0f3d]/80">
+                            <span>☀️</span><span>${label}</span>
+                        </div>
+                        <div class="text-xl font-extrabold mt-1">${waktu}</div>
                        </div>`
-                    : `<div class="bg-white/10 hover:bg-white/20 text-white rounded-2xl px-5 py-3 text-center min-w-[100px] transition duration-200 cursor-default">
-                        <div class="text-[11px] font-semibold text-white/70 uppercase tracking-wide">${label}</div>
-                        <div class="text-lg font-extrabold mt-0.5">${waktu}</div>
+                    : `<div class="bg-white text-[#0f0f3d] rounded-2xl px-4 py-3 min-w-[106px] shadow-sm transition duration-200 hover:-translate-y-0.5 cursor-default">
+                        <div class="flex items-center gap-1.5 text-[11px] font-semibold text-[#6e7382]">
+                            <span>${key === 'isya' || key === 'maghrib' ? '🌙' : '🌤️'}</span><span>${label}</span>
+                        </div>
+                        <div class="text-xl font-extrabold mt-1">${waktu}</div>
                        </div>`;
             }).join('');
-
-            const petugas = d.jadwal_petugas || [];
-            document.getElementById('jadwal-petugas-list').innerHTML = petugas.length
-                ? petugas.map(p => `<span class="px-3 py-1 rounded-full bg-white/20 text-white font-semibold">${p.waktu_salat.toUpperCase()} — ${p.jenis_tugas}: ${p.petugas?.nama_petugas || '-'}</span>`).join('')
-                : '<span class="text-white/75 italic">— Semoga Allah memberkahi petugas ibadah kita —</span>';
         } catch (err) {
             showToast(err.message, 'error');
         }
@@ -539,28 +773,54 @@
             const transList = trans.data?.data || [];
 
             document.getElementById('beranda-kegiatan').innerHTML = kegList.length
-                ? kegList.slice(0, 3).map((k, i) => `
-                    <div class="card-lift bg-white rounded-3xl border border-[#ebebeb] p-5 flex flex-col justify-between gap-3 fade-up" style="animation-delay:${i*0.08}s">
+                ? kegList.slice(0, 3).map((k, i) => {
+                    const dt = k.tanggal_mulai ? new Date(k.tanggal_mulai) : null;
+                    const day = dt && !isNaN(dt) ? dt.getDate() : '15';
+                    const mon = dt && !isNaN(dt) ? dt.toLocaleDateString('id-ID', { month: 'short' }) : 'Nov';
+                    return `
+                    <div class="card-lift bg-white rounded-3xl border border-[#ebebeb] p-4 flex flex-col justify-between gap-3 fade-up" style="animation-delay:${i*0.08}s">
                         <div>
-                            <div class="w-full h-32 rounded-2xl bg-[#e5e5e5] overflow-hidden mb-3">
+                            <div class="relative w-full h-36 rounded-2xl bg-[#e5e5e5] overflow-hidden mb-3">
                                 ${k.gambar ? `<img src="/storage/${k.gambar}" alt="${k.nama_kegiatan}" class="w-full h-full object-cover">` : ''}
+                                <span class="absolute top-2.5 left-2.5 bg-white text-[#ec3d56] text-[11px] font-bold px-3 py-0.5 rounded-full shadow-2xs">${k.kategori || 'Kajian'}</span>
+                                <div class="absolute top-2.5 right-2.5 bg-white rounded-xl px-2.5 py-1 text-center shadow-2xs leading-tight">
+                                    <div class="text-sm font-extrabold text-[#0f0f3d]">${day}</div>
+                                    <div class="text-[10px] font-semibold text-[#6e7382]">${mon}</div>
+                                </div>
                             </div>
                             <h3 class="font-bold text-sm text-[#0f0f3d]">${k.nama_kegiatan}</h3>
-                            <p class="text-xs text-[#6e7382] mt-0.5">${formatTanggal(k.tanggal_mulai)} • ${k.lokasi}</p>
+                            <p class="text-xs text-[#6e7382] mt-1">📅 ${formatTanggal(k.tanggal_mulai)}</p>
+                            <p class="text-xs text-[#6e7382] mt-0.5">📍 ${k.lokasi || 'Ruang Utama'}</p>
                         </div>
-                        ${k.tautan_pendaftaran
-                            ? `<a href="${k.tautan_pendaftaran}" target="_blank" class="text-xs font-bold text-[#0f0f3d] hover:underline">Daftar</a>`
-                            : `<button onclick="switchSection('kegiatan')" class="text-left text-xs font-bold text-[#0f0f3d] hover:underline">Lihat Detail</button>`
-                        }
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <div class="flex -space-x-1.5">
+                                    <span class="w-5 h-5 rounded-full bg-gray-200 border border-white inline-block"></span>
+                                    <span class="w-5 h-5 rounded-full bg-gray-300 border border-white inline-block"></span>
+                                    <span class="w-5 h-5 rounded-full bg-gray-200 border border-white inline-block"></span>
+                                </div>
+                                <span class="text-[11px] text-[#6e7382] font-medium">${k.jumlah_peserta ?? 24} terdaftar</span>
+                            </div>
+                            ${k.tautan_pendaftaran
+                                ? `<a href="${k.tautan_pendaftaran}" target="_blank" class="btn-press bg-[#ec3d56] hover:bg-[#d82e46] text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">Daftar</a>`
+                                : `<button onclick="switchSection('kegiatan')" class="btn-press bg-[#ec3d56] hover:bg-[#d82e46] text-white text-xs font-bold px-4 py-1.5 rounded-xl transition">Daftar</button>`
+                            }
+                        </div>
                     </div>
-                `).join('')
+                `}).join('')
                 : '<p class="text-sm text-[#6e7382] col-span-3">Belum ada kegiatan mendatang.</p>';
 
             document.getElementById('beranda-pengumuman').innerHTML = pengList.length
-                ? pengList.slice(0, 3).map(p => `
-                    <div class="py-2.5 first:pt-0 hover:bg-gray-50 rounded-xl px-2 -mx-2 transition cursor-default">
-                        <div class="font-bold text-[#0f0f3d]">${p.judul}</div>
-                        <div class="text-xs text-[#6e7382]">${formatTanggal(p.tanggal_publikasi)}</div>
+                ? pengList.slice(0, 3).map((p, idx) => `
+                    <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-[#fde8eb] text-[#ec3d56] flex items-center justify-center shrink-0 text-base">📢</div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-[#0f0f3d] truncate">${p.judul}</div>
+                                <div class="text-xs text-[#6e7382]">Dipublikasikan ${formatTanggal(p.tanggal_publikasi)}</div>
+                            </div>
+                        </div>
+                        ${idx === 0 ? '<span class="shrink-0 bg-[#ec3d56] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">Baru</span>' : ''}
                     </div>
                 `).join('')
                 : '<p class="text-xs text-[#6e7382] py-2">Belum ada pengumuman.</p>';
@@ -569,18 +829,37 @@
                 const latest = transList[0];
                 document.getElementById('beranda-transparansi').innerHTML = `
                     <div>
-                        <div class="text-xs text-white/75">Pemasukan</div>
-                        <div class="text-base sm:text-xl font-extrabold text-[#fec227] mt-1">${formatRupiah(latest.total_pemasukan)}</div>
+                        <div class="text-xs text-white/80">Pemasukan</div>
+                        <div class="text-base sm:text-xl font-extrabold text-[#00e600] mt-0.5">${formatRupiah(latest.total_pemasukan)}</div>
                     </div>
                     <div>
-                        <div class="text-xs text-white/75">Pengeluaran</div>
-                        <div class="text-base sm:text-xl font-extrabold text-[#ec3d56] mt-1">${formatRupiah(latest.total_pengeluaran)}</div>
+                        <div class="text-xs text-white/80">Pengeluaran</div>
+                        <div class="text-base sm:text-xl font-extrabold text-[#ff3b3b] mt-0.5">${formatRupiah(latest.total_pengeluaran)}</div>
                     </div>
                     <div>
-                        <div class="text-xs text-white/75">Saldo</div>
-                        <div class="text-base sm:text-xl font-extrabold text-white mt-1">${formatRupiah(latest.saldo_akhir)}</div>
+                        <div class="text-xs text-white/80">Saldo</div>
+                        <div class="text-base sm:text-xl font-extrabold text-white mt-0.5">${formatRupiah(latest.saldo_akhir)}</div>
                     </div>
                 `;
+                const chartEl = document.getElementById('beranda-mini-chart');
+                if (chartEl) {
+                    const bars = transList.slice(0, 6).reverse();
+                    const maxVal = Math.max(...bars.map(b => Math.max(Number(b.total_pemasukan || 0), Number(b.total_pengeluaran || 0))), 1);
+                    chartEl.innerHTML = bars.map(b => {
+                        const inH = Math.max(12, Math.round((Number(b.total_pemasukan || 0) / maxVal) * 64));
+                        const outH = Math.max(8, Math.round((Number(b.total_pengeluaran || 0) / maxVal) * 64));
+                        const lbl = (b.periode || '').slice(0, 3) || 'Bln';
+                        return `
+                            <div class="flex-1 flex flex-col items-center gap-1.5">
+                                <div class="flex items-end gap-1 h-16">
+                                    <div class="w-3 rounded-t-md bg-[#00e600]" style="height:${inH}px"></div>
+                                    <div class="w-3 rounded-t-md bg-[#ff2e2e]" style="height:${outH}px"></div>
+                                </div>
+                                <span class="text-[10px] text-white/80 font-medium">${lbl}</span>
+                            </div>
+                        `;
+                    }).join('');
+                }
             }
         } catch {}
     }

@@ -60,14 +60,6 @@
                     Daftar
                 </a>
             </div>
-
-            <!-- Feature pills -->
-            <div class="flex flex-wrap gap-2 fade-up fade-up-d4">
-                <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/70 text-[#4a4a7a] border border-[#e5e7eb]">📅 Jadwal Salat</span>
-                <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/70 text-[#4a4a7a] border border-[#e5e7eb]">💰 Transparansi Keuangan</span>
-                <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/70 text-[#4a4a7a] border border-[#e5e7eb]">📦 Inventaris</span>
-                <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white/70 text-[#4a4a7a] border border-[#e5e7eb]">🕌 Kegiatan Masjid</span>
-            </div>
         </div>
 
         <!-- Right Mosque Illustration (Persis Figma + float animation) -->

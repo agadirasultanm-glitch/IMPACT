@@ -274,6 +274,8 @@ class SimMasjidApiTest extends TestCase
             ], 200),
         ]);
 
+        \App\Models\JadwalPetugas::query()->delete();
+
         $petugas = Petugas::create(['nama_petugas' => 'Ust. Zaki']);
 
         $this->actingAs($this->admin)->postJson('/api/admin/jadwal-petugas', [
